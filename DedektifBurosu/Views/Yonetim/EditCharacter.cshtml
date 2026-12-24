@@ -1,0 +1,101 @@
+﻿@model DedektifBurosu.Models.Entities.Character
+
+@{
+    ViewData["Title"] = "Karakteri Düzenle";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Karakteri Düzenle - Dedektif Bürosu</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <div>
+                <h1>KARAKTERİ DÜZENLE</h1>
+                <p>@ViewBag.StoryTitle</p>
+            </div>
+
+            <a asp-controller="Yonetim"
+               asp-action="Characters"
+               asp-route-id="@ViewBag.StoryId">
+                ← Karakter Listesine Dön
+            </a>
+        </header>
+
+        <section class="admin-section">
+            <form asp-controller="Yonetim"
+                  asp-action="EditCharacter"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <h2>KARAKTER BİLGİLERİ</h2>
+
+                <label>Karakter Adı</label>
+                <input asp-for="Name" required />
+
+                <label>Yaş</label>
+                <input asp-for="Age" type="number" min="1" required />
+
+                <label>Meslek</label>
+                <input asp-for="Occupation" />
+
+                <label>Hikâyedeki Rolü</label>
+                <input asp-for="Role" />
+
+                <label>Karakter Açıklaması</label>
+                <textarea asp-for="Description" rows="6"></textarea>
+
+                <h2>KARAKTER GÖRSELİ</h2>
+
+                @if (!string.IsNullOrEmpty(Model.Image))
+                {
+                    <div style="margin:15px 0;">
+                        <img src="@Model.Image"
+                             alt="@Model.Name"
+                             style="width:220px; height:220px; object-fit:cover; border:1px solid #70533f;" />
+
+                        <label style="display:flex; align-items:center; gap:10px;">
+                            <input type="checkbox"
+                                   name="removeImage"
+                                   value="true"
+                                   style="width:18px; height:18px; margin:0;" />
+                            Mevcut görseli kaldır
+                        </label>
+                    </div>
+                }
+
+                <label>Yeni Görsel Seç</label>
+                <input type="file"
+                       name="imageFile"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+                <h2>GÖRÜNÜRLÜK</h2>
+
+                <div style="display:flex; align-items:center; gap:10px; margin-top:15px;">
+                    <input asp-for="ShowAtStart"
+                           type="checkbox"
+                           style="width:18px; height:18px; margin:0; cursor:pointer;" />
+
+                    <label asp-for="ShowAtStart"
+                           style="margin:0; cursor:pointer;">
+                        Başlangıçta oyuncuya göster
+                    </label>
+                </div>
+
+                <button type="submit" class="add-story-card">
+                    DEĞİŞİKLİKLERİ KAYDET
+                </button>
+            </form>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+﻿@model DedektifBurosu.Models.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Dedektif Bürosu";
+}
+
+<div class="detective-office">
+
+    <!-- SOL MENÜ -->
+    <div class="side-menu">
+        <button class="menu-button" id="settingsButton" title="Ayarlar">⚙</button>
+        <button class="menu-button" title="Ses">♫</button>
+        <button class="menu-button" title="Hesap">♟</button>
+        <button class="menu-button" title="Vaka Arşivi">▤</button>
+        <button class="menu-button" title="Not Defteri">✎</button>
+    </div>
+
+    <!-- AÇILIR MENÜ PANELİ -->
+    <div class="menu-panel">
+        <h2>DEDEKTİF BÜROSU</h2>
+        <p>Menü</p>
+        <div class="menu-links">
+            <a href="#">Ana Sayfa</a>
+            <a href="#">Vaka Arşivi</a>
+            <a href="#">Not Defteri</a>
+            <a href="#">Yardım</a>
+        </div>
+    </div>
+
+    <!-- RASTGELE VAKA DOSYALARI -->
+    <div class="case-files">
+
+        @for (int i = 0; i < Model.Cases.Count; i++)
+        {
+            <div class="case-file case-@(i + 1)"
+                 data-id="@Model.Cases[i].Id"
+                 data-title="@Model.Cases[i].Title"
+                 data-description="@Model.Cases[i].Description"
+                 data-image="@Model.Cases[i].Image"
+                 data-status="@Model.Cases[i].Status"
+                 data-priority="@Model.Cases[i].Priority">
+
+                <h3>VAKA NO: @Model.Cases[i].Id.ToString("000")</h3>
+
+                <div class="case-title">
+                    @Model.Cases[i].Title.ToUpper()
+                </div>
+
+                <div class="case-info">
+                    <p>DOSYA DURUMU: @Model.Cases[i].Status</p>
+                    <p>ÖNCELİK: @Model.Cases[i].Priority</p>
+                </div>
+
+                <div class="case-reference">
+                    ARŞİV KAYDI / @Model.Cases[i].Id.ToString("000")-A
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- VAKA PENCERESİ -->
+    <div class="case-modal" id="caseModal">
+        <div class="case-modal-content">
+
+            <div class="case-modal-image">
+                <img id="modalImage" src="/images/LockedRoom.jpe" alt="Vaka görseli">
+            </div>
+
+            <div class="case-modal-details">
+                <h2 id="modalCaseNumber">VAKA NO: 001</h2>
+                <h1 id="modalCaseTitle">KİLİTLİ ODA</h1>
+
+                <p id="modalCaseDescription">
+                    Bir malikânede işlenen esrarengiz cinayet.
+                    Çalışma odasının kapısı içeriden kilitli.
+                    Evdeki herkes masum olduğunu iddia ediyor.
+                </p>
+
+                <div class="case-modal-buttons">
+                    <button id="openCaseButton">Dosyayı Aç</button>
+                    <button id="closeCaseModal">Kapat</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SORUŞTURMA PENCERESİ -->
+    <div class="investigation-modal" id="investigationModal">
+
+        <div class="investigation-content">
+
+            <div class="investigation-header">
+                <h2 id="investigationNumber">VAKA NO: 001</h2>
+                <button id="closeInvestigation">✕</button>
+            </div>
+
+            <div class="investigation-body">
+
+                <div class="investigation-image">
+                    <img id="investigationImage" src="" alt="Vaka görseli">
+                </div>
+
+                <div class="investigation-details">
+                    <h1 id="investigationTitle">KİLİTLİ ODA</h1>
+
+                    <p id="investigationDescription"></p>
+
+                    <div class="investigation-info">
+                        <p id="investigationStatus"></p>
+                        <p id="investigationPriority"></p>
+                    </div>
+
+                    <div class="investigation-sections">
+
+                        <!-- DELİLLER -->
+                        <details class="investigation-dropdown">
+                            <summary>▤ DELİLLER</summary>
+
+                            <div class="dropdown-content">
+                                <div class="evidence-list" id="evidenceList">
+                                    <p class="no-evidence">
+                                        Bu dosyada henüz kayıtlı delil bulunmuyor.
+                                    </p>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- RESMÎ BELGELER -->
+                        <details class="investigation-dropdown">
+                            <summary>▧ RESMÎ BELGELER</summary>
+
+                            <div class="dropdown-content">
+                                <div class="document-list" id="documentList">
+                                    <p class="no-documents">
+                                        Bu dosyada henüz kayıtlı resmî belge bulunmuyor.
+                                    </p>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- ŞÜPHELİLER -->
+                        <details class="investigation-dropdown">
+                            <summary>♟ ŞÜPHELİLER</summary>
+
+                            <div class="dropdown-content">
+                                <div class="suspect-list" id="suspectList">
+                                    <p class="no-suspects">
+                                        Bu dosyada henüz kayıtlı şüpheli bulunmuyor.
+                                    </p>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- TANIKLAR -->
+                        <details class="investigation-dropdown">
+                            <summary>♙ TANIKLAR</summary>
+
+                            <div class="dropdown-content">
+                                <div class="witness-list" id="witnessList">
+                                    <p class="no-witnesses">
+                                        Bu dosyada henüz kayıtlı tanık bulunmuyor.
+                                    </p>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- DEDEKTİF NOTLARI -->
+                        <details class="investigation-dropdown">
+                            <summary>✎ DEDEKTİF NOTLARI</summary>
+
+                            <div class="dropdown-content">
+                                <textarea id="detectiveNotes"
+                                          placeholder="Şüpheli ifadeleri, bulgular ve kendi düşüncelerini buraya yaz..."
+                                          rows="8"></textarea>
+
+                                <p id="notesSaveStatus">
+                                    Notlarınız otomatik kaydedilir.
+                                </p>
+                            </div>
+                        </details>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TANIK VERİLERİNİ JAVASCRIPT'E AKTAR -->
+    <script id="witnessData" type="application/json">
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Witnesses))
+    </script>
+
+</div>

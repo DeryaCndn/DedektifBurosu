@@ -1,0 +1,85 @@
+﻿@model DedektifBurosu.Models.Entities.OfficialDocument
+
+@{
+    ViewData["Title"] = "Yeni Resmî Belge";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yeni Resmî Belge - Dedektif Bürosu</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>DEDEKTİF BÜROSU</h1>
+                <p>Yeni Resmî Belge Oluştur</p>
+            </div>
+        </header>
+
+        <section class="admin-section">
+            <h2>BELGE BİLGİLERİ</h2>
+
+            <form asp-controller="Yonetim"
+                  asp-action="CreateDocument"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="StoryId" />
+
+                <label asp-for="Title">Belge Başlığı</label>
+                <input asp-for="Title" required />
+
+                <label asp-for="DocumentType">Belge Türü</label>
+                <input asp-for="DocumentType"
+                       placeholder="Örn: Otopsi Raporu, Polis Tutanağı"
+                       required />
+
+                <label asp-for="DocumentNumber">Belge Numarası</label>
+                <input asp-for="DocumentNumber" />
+
+                <label asp-for="IssuingAuthority">Düzenleyen Kurum</label>
+                <input asp-for="IssuingAuthority"
+                       placeholder="Örn: North Yorkshire Polis Departmanı" />
+
+                <label asp-for="DocumentDate">Belge Tarihi</label>
+                <input asp-for="DocumentDate" type="date" />
+
+                <label asp-for="Content">Belge İçeriği</label>
+                <textarea asp-for="Content"
+                          rows="12"
+                          placeholder="Belgenin içeriğini buraya yaz..."
+                          required></textarea>
+
+                <label style="display:flex; align-items:center; gap:10px;">
+                    <input asp-for="ShowAtStart"
+                           type="checkbox"
+                           style="width:auto;" />
+                    Oyuncuya başlangıçta göster
+                </label>
+
+                <button type="submit"
+                        style="padding:13px; background:#70533f; color:#f0dfc2; border:1px solid #a17b55; cursor:pointer; font-family:Georgia,serif;">
+                    Belgeyi Kaydet
+                </button>
+
+            </form>
+
+            <a asp-controller="Yonetim"
+               asp-action="Documents"
+               asp-route-id="@Model.StoryId"
+               style="display:inline-block; margin-top:25px; color:#b5a38c; text-decoration:none;">
+                ← Belgeler listesine dön
+            </a>
+
+        </section>
+    </div>
+</body>
+</html>

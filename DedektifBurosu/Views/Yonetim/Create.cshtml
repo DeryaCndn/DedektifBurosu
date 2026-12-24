@@ -1,0 +1,75 @@
+﻿@model DedektifBurosu.Models.Entities.Story
+
+@{
+    ViewData["Title"] = "Yeni Dosya Oluştur";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yeni Dosya Oluştur - Dedektif Bürosu</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>YENİ DOSYA OLUŞTUR</h1>
+                <p>Yeni bir dedektiflik hikâyesi hazırla.</p>
+            </div>
+            <a href="/Yonetim">← Yönetim Paneline Dön</a>
+        </header>
+
+        <section class="admin-section">
+
+            <form asp-controller="Yonetim" asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <h2>HİKÂYE BİLGİLERİ</h2>
+
+                <label>Hikâye Adı</label>
+                <input asp-for="Title" required />
+
+                <label>Kısa Açıklama</label>
+                <textarea asp-for="Description" rows="3"></textarea>
+
+                <label>Hikâyenin Konusu</label>
+                <textarea asp-for="Plot" rows="6"></textarea>
+
+                <h2>MEKÂN BİLGİLERİ</h2>
+
+                <label>Ülke</label>
+                <input asp-for="Country" />
+
+                <label>Bölge</label>
+                <input asp-for="Region" />
+
+                <label>Şehir</label>
+                <input asp-for="City" />
+
+                <label>Olayın Geçtiği Yer</label>
+                <input asp-for="Location" />
+
+                <h2>TARİH</h2>
+
+                <label>Hikâyenin Geçtiği Tarih</label>
+                <input asp-for="StoryDate" type="date" />
+
+                <button type="submit" class="add-story-card">
+                    DOSYAYI OLUŞTUR
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

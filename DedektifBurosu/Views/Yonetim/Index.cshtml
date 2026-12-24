@@ -1,0 +1,60 @@
+﻿@model List<DedektifBurosu.Models.Entities.Story>
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yönetim Paneli - Dedektif Bürosu</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>DEDEKTİF BÜROSU</h1>
+                <p>Hikâye Yönetim Sistemi</p>
+            </div>
+        </header>
+
+        <section class="admin-section">
+            <h2>HİKÂYE DOSYALARI</h2>
+
+            <div class="story-grid">
+                @foreach (var story in Model)
+                {
+                    <a class="story-card"
+                       asp-controller="Yonetim"
+                       asp-action="Details"
+                       asp-route-id="@story.Id">
+
+                        <h3>@story.Title</h3>
+                        <p>@story.Description</p>
+
+                        <p>@(story.IsPublished ? "Yayımlandı" : "Taslak")</p>
+
+                    </a>
+                }
+
+                <a class="add-story-card"
+                   asp-controller="Yonetim"
+                   asp-action="Create">
+                    +
+                    <br />
+                    Yeni Dosya Oluştur
+                </a>
+
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

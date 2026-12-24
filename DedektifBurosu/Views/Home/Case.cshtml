@@ -1,0 +1,19 @@
+﻿@model DedektifBurosu.Models.Cases.CaseModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="investigation-page">
+
+    <h1>VAKA NO: @Model.Id.ToString("000")</h1>
+
+    <h2>@Model.Title.ToUpper()</h2>
+
+    <img src="@Model.Image" alt="@Model.Title" />
+
+    <p>@Model.Description</p>
+
+    <p>SORUŞTURMA DOSYASI</p>
+
+</div>

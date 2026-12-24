@@ -1,0 +1,399 @@
+﻿@model DedektifBurosu.Models.Entities.Character
+
+@{
+    ViewData["Title"] = "Karakter Diyalogları";
+
+    var normalDialogues = Model.DialogueTrees?
+        .Where(x => !x.IsSpecial)
+        .ToList() ?? new List<DedektifBurosu.Models.Entities.DialogueTree>();
+
+    var specialDialogues = Model.DialogueTrees?
+        .Where(x => x.IsSpecial)
+        .ToList() ?? new List<DedektifBurosu.Models.Entities.DialogueTree>();
+}
+
+<link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+
+<style>
+    .dialogue-page {
+        max-width: 1250px;
+        margin: 0 auto;
+    }
+
+    .dialogue-breadcrumb {
+        color: #a9957d;
+        font-size: 13px;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+    }
+
+    .dialogue-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding-bottom: 25px;
+        margin-bottom: 35px;
+        border-bottom: 1px solid #70533f;
+    }
+
+        .dialogue-header h1 {
+            color: #f0dfc2;
+            font-size: 32px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        .dialogue-header p {
+            color: #ad9b83;
+            margin-top: 10px;
+        }
+
+    .dialogue-back {
+        display: inline-block;
+        padding: 11px 18px;
+        border: 1px solid #80664c;
+        color: #d6b98e;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .dialogue-back:hover {
+            background: #3b2d24;
+            border-color: #c29a65;
+            color: #f0dfc2;
+        }
+
+    .dialogue-section {
+        margin-bottom: 45px;
+    }
+
+    .dialogue-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #594333;
+    }
+
+        .dialogue-section-header h2 {
+            color: #d6b98e;
+            font-size: 22px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+    .dialogue-add {
+        display: inline-block;
+        padding: 11px 17px;
+        background: #80664c;
+        color: #fff0d8;
+        text-decoration: none;
+        border: 1px solid #a18460;
+        transition: 0.2s;
+    }
+
+        .dialogue-add:hover {
+            background: #9a7955;
+            color: white;
+        }
+
+    .dialogue-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .dialogue-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 220px;
+        padding: 22px;
+        background: #30251f;
+        border: 1px solid #70533f;
+        transition: 0.2s;
+    }
+
+        .dialogue-card:hover {
+            border-color: #c29a65;
+            transform: translateY(-3px);
+        }
+
+    .dialogue-card-label {
+        color: #a58a68;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .dialogue-card h3 {
+        color: #f0dfc2;
+        font-size: 21px;
+        font-weight: normal;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .dialogue-card p {
+        color: #b5a38c;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .dialogue-card-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 22px;
+    }
+
+    .dialogue-edit {
+        display: block;
+        padding: 11px;
+        background: #80664c;
+        color: #fff0d8;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .dialogue-edit:hover {
+            background: #a18460;
+            color: white;
+        }
+
+    .dialogue-delete-form {
+        display: block;
+        margin: 0;
+    }
+
+    .dialogue-delete {
+        width: 100%;
+        padding: 10px;
+        background: transparent;
+        border: 1px solid #963e38;
+        color: #d98c82;
+        cursor: pointer;
+        font-family: Georgia, serif;
+        transition: 0.2s;
+    }
+
+        .dialogue-delete:hover {
+            background: #963e38;
+            color: white;
+        }
+
+    .dialogue-empty {
+        padding: 30px;
+        background: #29221d;
+        border: 1px dashed #70533f;
+        color: #a9957d;
+        text-align: center;
+    }
+
+    .dialogue-count {
+        color: #80664c;
+        font-size: 13px;
+        margin-left: 8px;
+    }
+
+    @@media (max-width: 600px) {
+        .dialogue-header h1 {
+            font-size: 25px;
+        }
+
+        .dialogue-section-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .dialogue-add {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="admin-container dialogue-page">
+
+    <header class="dialogue-header">
+        <div>
+            <div class="dialogue-breadcrumb">
+                KARAKTER ARŞİVİ / DİYALOG KAYITLARI
+            </div>
+
+            <h1>@Model.Name</h1>
+            <p>@Model.Story?.Title — Karakter Diyalogları</p>
+        </div>
+
+        <a asp-controller="Yonetim"
+           asp-action="Characters"
+           asp-route-id="@Model.StoryId"
+           class="dialogue-back">
+            ← Karakterlere Dön
+        </a>
+    </header>
+
+    <section class="dialogue-section">
+
+        <div class="dialogue-section-header">
+            <h2>
+                NORMAL DİYALOGLAR
+                <span class="dialogue-count">(@normalDialogues.Count)</span>
+            </h2>
+
+            <a asp-controller="Yonetim"
+               asp-action="CreateDialogue"
+               asp-route-id="@Model.Id"
+               class="dialogue-add">
+                + Normal Diyalog Ekle
+            </a>
+        </div>
+
+        @if (normalDialogues.Any())
+        {
+            <div class="dialogue-grid">
+
+                @foreach (var dialogue in normalDialogues)
+                {
+                    <article class="dialogue-card">
+
+                        <div class="dialogue-card-label">
+                            NORMAL KAYIT
+                        </div>
+
+                        <h3>@dialogue.Name</h3>
+
+                        <p>Standart karakter diyaloğu</p>
+
+                        <p>
+                            Düğüm sayısı:
+                            @(dialogue.DialogueNodes?.Count ?? 0)
+                        </p>
+
+                        <div class="dialogue-card-actions">
+
+                            <a asp-controller="Yonetim"
+                               asp-action="EditDialogue"
+                               asp-route-id="@dialogue.Id"
+                               class="dialogue-edit">
+                                Diyaloğu Düzenle →
+                            </a>
+
+                            <form asp-controller="Yonetim"
+                                  asp-action="DeleteDialogue"
+                                  method="post"
+                                  class="dialogue-delete-form"
+                                  onsubmit="return confirm('Bu diyaloğu, bütün sorularını ve alt diyaloglarını tamamen silmek istediğine emin misin?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="dialogueId" value="@dialogue.Id" />
+                                <input type="hidden" name="characterId" value="@Model.Id" />
+
+                                <button type="submit" class="dialogue-delete">
+                                    Diyaloğu Tamamen Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="dialogue-empty">
+                Bu karakter için henüz normal diyalog kaydı bulunmuyor.
+            </div>
+        }
+
+    </section>
+
+    <section class="dialogue-section">
+
+        <div class="dialogue-section-header">
+            <h2>
+                ÖZEL DİYALOGLAR
+                <span class="dialogue-count">(@specialDialogues.Count)</span>
+            </h2>
+
+            <a asp-controller="Yonetim"
+               asp-action="CreateDialogue"
+               asp-route-id="@Model.Id"
+               class="dialogue-add">
+                + Özel Diyalog Ekle
+            </a>
+        </div>
+
+        @if (specialDialogues.Any())
+        {
+            <div class="dialogue-grid">
+
+                @foreach (var dialogue in specialDialogues)
+                {
+                    <article class="dialogue-card">
+
+                        <div class="dialogue-card-label">
+                            ÖZEL KAYIT
+                        </div>
+
+                        <h3>@dialogue.Name</h3>
+
+                        <p>Koşula bağlı karakter diyaloğu</p>
+
+                        <p>
+                            Düğüm sayısı:
+                            @(dialogue.DialogueNodes?.Count ?? 0)
+                        </p>
+
+                        <div class="dialogue-card-actions">
+
+                            <a asp-controller="Yonetim"
+                               asp-action="EditDialogue"
+                               asp-route-id="@dialogue.Id"
+                               class="dialogue-edit">
+                                Diyaloğu Düzenle →
+                            </a>
+
+                            <form asp-controller="Yonetim"
+                                  asp-action="DeleteDialogue"
+                                  method="post"
+                                  class="dialogue-delete-form"
+                                  onsubmit="return confirm('Bu özel diyaloğu, bütün sorularını ve alt diyaloglarını tamamen silmek istediğine emin misin?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="dialogueId" value="@dialogue.Id" />
+                                <input type="hidden" name="characterId" value="@Model.Id" />
+
+                                <button type="submit" class="dialogue-delete">
+                                    Diyaloğu Tamamen Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="dialogue-empty">
+                Bu karakter için henüz özel diyalog kaydı bulunmuyor.
+            </div>
+        }
+
+    </section>
+
+</div>

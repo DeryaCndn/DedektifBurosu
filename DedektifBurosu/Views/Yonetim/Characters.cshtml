@@ -1,0 +1,118 @@
+﻿@model DedektifBurosu.Models.Entities.Story
+
+@{
+    ViewData["Title"] = "Karakter Yönetimi";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Karakter Yönetimi - @Model.Title</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <div>
+                <h1>KARAKTER YÖNETİMİ</h1>
+                <p>@Model.Title dosyasındaki karakterler</p>
+            </div>
+
+            <a asp-controller="Yonetim"
+               asp-action="Details"
+               asp-route-id="@Model.Id">
+                ← Dosyaya Dön
+            </a>
+        </header>
+
+        <section class="admin-section">
+
+            @if (TempData["CharacterError"] != null)
+            {
+                <p style="color:#e59b85; margin-bottom:20px;">
+                    @TempData["CharacterError"]
+                </p>
+            }
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                <h2>KARAKTERLER (@Model.Characters.Count)</h2>
+
+                <a class="add-story-card"
+                   asp-controller="Yonetim"
+                   asp-action="CreateCharacter"
+                   asp-route-id="@Model.Id"
+                   style="min-height:auto; padding:12px 20px; font-size:16px;">
+                    + Karakter Ekle
+                </a>
+            </div>
+
+            <div class="story-grid">
+                @foreach (var character in Model.Characters)
+                {
+                    <div class="story-card">
+
+                        @if (!string.IsNullOrEmpty(character.Image))
+                        {
+                            <img src="@character.Image"
+                                 alt="@character.Name"
+                                 style="width:100%; height:180px; object-fit:cover; margin-bottom:15px;" />
+                        }
+
+                        <h3>@character.Name</h3>
+                        <p>@character.Age yaş</p>
+                        <p>@character.Occupation</p>
+                        <p>@character.Role</p>
+
+                        <p>
+                            @(character.ShowAtStart
+                                ? "Başlangıçta gösterilecek"
+                                : "Sonradan açılacak")
+                        </p>
+
+                        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+
+                            <a asp-controller="Yonetim"
+                               asp-action="EditCharacter"
+                               asp-route-id="@character.Id"
+                               style="flex:1; min-width:70px; text-align:center; padding:10px; background:#80664c; color:#fff; text-decoration:none;">
+                                Düzenle
+                            </a>
+
+                            <a asp-controller="Yonetim"
+                               asp-action="Dialogues"
+                               asp-route-id="@character.Id"
+                               style="flex:1; min-width:70px; text-align:center; padding:10px; background:#59634b; color:#fff; text-decoration:none;">
+                                Diyaloglar
+                            </a>
+
+                            <form asp-controller="Yonetim"
+                                  asp-action="DeleteCharacter"
+                                  asp-route-id="@character.Id"
+                                  method="post"
+                                  style="flex:1; min-width:70px;"
+                                  onsubmit="return confirm('Bu karakteri silmek istediğine emin misin?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        style="width:100%; padding:10px; background:#713b35; color:#fff; border:1px solid #9a5549; cursor:pointer; font-family:Georgia,serif;">
+                                    Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                }
+
+                @if (!Model.Characters.Any())
+                {
+                    <p>Bu dosyaya henüz karakter eklenmemiş.</p>
+                }
+            </div>
+        </section>
+    </div>
+</body>
+</html>

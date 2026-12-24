@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Yeni Diyalog";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yeni Diyalog</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>YENİ DİYALOG OLUŞTUR</h1>
+                <p>@ViewBag.StoryTitle - @ViewBag.CharacterName</p>
+            </div>
+
+            <a asp-controller="Yonetim"
+               asp-action="Dialogues"
+               asp-route-id="@ViewBag.CharacterId">
+                ← Diyaloglara Dön
+            </a>
+        </header>
+
+        <section class="admin-section">
+            <form asp-controller="Yonetim"
+                  asp-action="CreateDialogue"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="characterId"
+                       value="@ViewBag.CharacterId" />
+
+                <div style="margin-bottom:20px;">
+                    <label for="Name">Diyalog adı</label>
+                    <input type="text"
+                           id="Name"
+                           name="Name"
+                           required
+                           maxlength="150"
+                           placeholder="Örn: İlk Görüşme"
+                           style="display:block; width:100%; padding:12px; margin-top:8px;" />
+                </div>
+
+                <div style="margin-bottom:25px;">
+                    <label for="IsSpecial">Diyalog türü</label>
+                    <select id="IsSpecial"
+                            name="IsSpecial"
+                            style="display:block; width:100%; padding:12px; margin-top:8px;">
+                        <option value="false">Normal Diyalog</option>
+                        <option value="true">Özel Diyalog</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                        style="padding:12px 25px; background:#80664c; color:white; border:0; cursor:pointer; font-family:Georgia,serif;">
+                    Diyaloğu Oluştur
+                </button>
+            </form>
+        </section>
+
+    </div>
+</body>
+</html>

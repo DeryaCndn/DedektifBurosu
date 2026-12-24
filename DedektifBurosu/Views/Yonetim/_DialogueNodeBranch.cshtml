@@ -1,0 +1,98 @@
+﻿@model DedektifBurosu.Models.Entities.DialogueNode
+
+@{
+    var questions = Model.DialogueQuestions
+        .OrderBy(x => x.DisplayOrder)
+        .ToList();
+}
+
+<div class="dialogue-node" data-node-id="@Model.Id">
+
+    <textarea data-node-text
+              rows="5"
+              placeholder="Karakterin konuşması..."
+              style="display:block;width:100%;padding:13px;box-sizing:border-box;resize:vertical;margin:10px 0;">@Model.Text</textarea>
+
+    <div class="nested-questions">
+
+        <h4>Bu Konuşmanın Soruları</h4>
+
+        <div class="dialogue-questions">
+
+            @foreach (var question in questions)
+            {
+                <details class="dialogue-question"
+                         data-question-id="@question.Id">
+
+                    <summary>
+                        <span class="question-number">@question.DisplayOrder</span>
+                        <span class="question-title">@question.QuestionText</span>
+                        <span class="question-arrow">⌄</span>
+                    </summary>
+
+                    <div class="question-content">
+
+                        <div class="question-edit">
+
+                            <label>Soru metni</label>
+
+                            <input type="text"
+                                   data-question-text
+                                   value="@question.QuestionText"
+                                   maxlength="500"
+                                   required />
+
+                            <button type="button"
+                                    class="delete-button">
+                                Soruyu ve Alt Diyalogları Sil
+                            </button>
+
+                        </div>
+
+                        @if (question.NextNode != null)
+                        {
+                            <div class="answer-node">
+
+                                <h4>Karakterin Cevabı</h4>
+
+                                @await Html.PartialAsync(
+                                    "_DialogueNodeBranch",
+                                    question.NextNode
+                                )
+
+                            </div>
+                        }
+
+                    </div>
+
+                </details>
+            }
+
+        </div>
+
+        @if (questions.Count < 4)
+        {
+            <div class="add-question-form">
+
+                <input type="text"
+                       class="new-question-text"
+                       maxlength="500"
+                       placeholder="Oyuncunun soracağı yeni soru..." />
+
+                <button type="button"
+                        class="add-question-button">
+                    + Alt Diyalog Sorusu Ekle (@questions.Count/4)
+                </button>
+
+            </div>
+        }
+        else
+        {
+            <p class="question-limit">
+                Bu diyalogda 4 soru sınırına ulaşıldı.
+            </p>
+        }
+
+    </div>
+
+</div>

@@ -1,0 +1,341 @@
+﻿@model DedektifBurosu.Models.Entities.DialogueTree
+
+@{
+    ViewData["Title"] = "Özel Diyalog Koşulları";
+    Layout = null;
+
+    var availableQuestions = ViewBag.AvailableQuestions
+        as List<DedektifBurosu.Models.Entities.DialogueQuestion>
+        ?? new List<DedektifBurosu.Models.Entities.DialogueQuestion>();
+
+    var groups = Model.Conditions
+        .GroupBy(x => x.GroupOrder)
+        .OrderBy(x => x.Key)
+        .ToList();
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Özel Diyalog Koşulları - @Model.Name</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+
+    <style>
+        .condition-info {
+            padding: 20px;
+            background: #352a23;
+            border: 1px solid #70533f;
+            border-left: 4px solid #c29a65;
+            margin: 20px 0;
+            color: #e8dcc5;
+        }
+
+            .condition-info strong {
+                color: #d6b98e;
+            }
+
+            .condition-info p {
+                margin-top: 10px;
+                color: #b5a38c;
+            }
+
+        .condition-group {
+            padding: 20px;
+            margin: 20px 0;
+            background: #29221d;
+            border: 1px solid #70533f;
+            border-left: 5px solid #80664c;
+            border-radius: 5px;
+        }
+
+            .condition-group h3 {
+                color: #d6b98e;
+                font-weight: normal;
+                margin-bottom: 15px;
+            }
+
+        .condition-card {
+            background: #352a23;
+            border: 1px solid #70533f;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 5px;
+        }
+
+            .condition-card strong {
+                color: #f0dfc2;
+            }
+
+            .condition-card p {
+                color: #b5a38c;
+                margin-top: 10px;
+                line-height: 1.5;
+            }
+
+            .condition-card form {
+                margin-top: 15px;
+            }
+
+        .condition-delete {
+            padding: 9px 16px;
+            background: #702f2a;
+            color: #fff0d5;
+            border: 1px solid #a34c40;
+            cursor: pointer;
+            font-family: Georgia, serif;
+        }
+
+            .condition-delete:hover {
+                background: #914139;
+            }
+
+        .condition-form {
+            background: #29221d;
+            border: 1px solid #70533f;
+            border-radius: 5px;
+            padding: 22px;
+            margin-top: 15px;
+        }
+
+            .condition-form label {
+                display: block;
+                color: #d6b98e;
+                margin: 15px 0 8px;
+            }
+
+            .condition-form input,
+            .condition-form select {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                margin: 8px 0;
+                box-sizing: border-box;
+                background: #211b18 !important;
+                color: #f0dfc2 !important;
+                border: 1px solid #80664c !important;
+                font-family: Georgia, serif;
+                font-size: 15px;
+            }
+
+                .condition-form select option {
+                    background: #29221d;
+                    color: #f0dfc2;
+                }
+
+            .condition-form p {
+                color: #ad9b83;
+                margin: 12px 0;
+                line-height: 1.5;
+            }
+
+        .condition-submit {
+            padding: 12px 25px;
+            margin-top: 15px;
+            background: #80664c;
+            color: #fff0d5;
+            border: 1px solid #a17b54;
+            cursor: pointer;
+            font-family: Georgia, serif;
+        }
+
+            .condition-submit:hover {
+                background: #a17b54;
+            }
+
+        .condition-empty {
+            color: #ad9b83;
+            padding: 15px 0;
+        }
+
+        .back-link {
+            color: #d6b98e;
+            text-decoration: none;
+            border: 1px solid #70533f;
+            padding: 10px 15px;
+        }
+
+            .back-link:hover {
+                background: #352a23;
+            }
+
+        .condition-error {
+            color: #f0a29a;
+            background: #492a27;
+            border: 1px solid #914139;
+            padding: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>@Model.Name</h1>
+                <p>@Model.Story?.Title - @Model.Character?.Name</p>
+            </div>
+
+            <a class="back-link"
+               asp-controller="Yonetim"
+               asp-action="EditDialogue"
+               asp-route-id="@Model.Id">
+                ← Diyaloğa Dön
+            </a>
+        </header>
+
+        @if (TempData["DialogueError"] != null)
+        {
+            <p class="condition-error">
+                @TempData["DialogueError"]
+            </p>
+        }
+
+        <section class="admin-section">
+
+            <h2>ÖZEL DİYALOG KİLİT KOŞULLARI</h2>
+
+            <p>
+                Bu diyalog, aşağıdaki koşul gruplarından herhangi biri
+                tamamlandığında açılacak şekilde tasarlanmıştır.
+            </p>
+
+            <div class="condition-info">
+                <strong>Nasıl çalışır?</strong>
+
+                <p>
+                    Aynı gruptaki sorular belirlediğin sırayla sorulmalıdır.
+                    Farklı gruplar ise alternatif koşullardır.
+                </p>
+
+                <p>Örneğin Grup 1: A → B → C</p>
+                <p>Grup 2: D → E</p>
+
+                <p>
+                    Bu durumda iki gruptan herhangi biri tamamlanırsa
+                    özel diyalog açılabilir.
+                </p>
+            </div>
+
+            @if (groups.Count == 0)
+            {
+                <p class="condition-empty">
+                    Henüz kilit koşulu eklenmemiş.
+                </p>
+            }
+
+            @foreach (var group in groups)
+            {
+                <div class="condition-group">
+
+                    <h3>KOŞUL GRUBU @group.Key</h3>
+
+                    @foreach (var condition in group.OrderBy(x => x.SequenceOrder))
+                    {
+                        <div class="condition-card">
+
+                            <strong>
+                                @condition.SequenceOrder.
+                                @(condition.RequiredQuestion?.DialogueNode?.DialogueTree?.Character?.Name ?? "Bilinmeyen karakter")
+                            </strong>
+
+                            <p>
+                                Diyalog:
+                                @(condition.RequiredQuestion?.DialogueNode?.DialogueTree?.Name ?? "Bilinmeyen diyalog")
+                            </p>
+
+                            <p>
+                                Soru:
+                                @(condition.RequiredQuestion?.QuestionText ?? "Soru bulunamadı")
+                            </p>
+
+                            <form asp-action="DeleteDialogueCondition"
+                                  method="post"
+                                  onsubmit="return confirm('Bu koşulu silmek istiyor musun?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="dialogueId" value="@Model.Id" />
+                                <input type="hidden" name="conditionId" value="@condition.Id" />
+
+                                <button type="submit" class="condition-delete">
+                                    Koşulu Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </section>
+
+        <section class="admin-section" style="margin-top:30px;">
+
+            <h2>YENİ KİLİT KOŞULU EKLE</h2>
+
+            @if (availableQuestions.Count == 0)
+            {
+                <p class="condition-empty">
+                    Bu hikâyede henüz koşul olarak kullanılabilecek normal
+                    diyalog sorusu bulunmuyor.
+                </p>
+            }
+            else
+            {
+                <form asp-action="AddDialogueCondition"
+                      method="post"
+                      class="condition-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="dialogueId" value="@Model.Id" />
+
+                    <label>Koşul grubu</label>
+
+                    <input type="number"
+                           name="groupOrder"
+                           min="1"
+                           value="1"
+                           required />
+
+                    <p>
+                        Aynı sıradaki koşulları aynı gruba ekle.
+                        Yeni bir alternatif oluşturmak için farklı grup numarası kullan.
+                    </p>
+
+                    <label>Gerekli soru</label>
+
+                    <select name="requiredQuestionId" required>
+
+                        <option value="">Soru seç...</option>
+
+                        @foreach (var question in availableQuestions)
+                        {
+                            <option value="@question.Id">
+                                @question.DialogueNode?.DialogueTree?.Character?.Name
+                                -
+                                @question.DialogueNode?.DialogueTree?.Name
+                                -
+                                @question.QuestionText
+                            </option>
+                        }
+
+                    </select>
+
+                    <button type="submit" class="condition-submit">
+                        Koşula Soruyu Ekle
+                    </button>
+
+                </form>
+            }
+
+        </section>
+
+    </div>
+</body>
+</html>

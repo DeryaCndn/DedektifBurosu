@@ -1,0 +1,81 @@
+﻿@model DedektifBurosu.Models.Entities.Story
+
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.Title - Dosya Yönetimi</title>
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+</head>
+<body>
+
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>@Model.Title</h1>
+                <p>Dosya Yönetim Ekranı</p>
+            </div>
+
+            <a href="/Yonetim">← Dosya Listesine Dön</a>
+        </header>
+
+        <section class="admin-section">
+
+            <h2>HİKÂYE BİLGİLERİ</h2>
+
+            <div class="story-grid">
+
+                <a class="story-card"
+                   asp-controller="Yonetim"
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id">
+                    <h3>Temel Bilgiler</h3>
+                    <p>@Model.Description</p>
+                    <p>@Model.Country - @Model.Region - @Model.City</p>
+                    <p>@Model.Location</p>
+                    <span>Düzenlemek için tıkla →</span>
+                </a>
+
+                <a class="story-card"
+                   asp-controller="Yonetim"
+                   asp-action="Characters"
+                   asp-route-id="@Model.Id">
+                    <h3>Karakterler</h3>
+                    <p>@Model.Characters.Count karakter</p>
+                    <span>Yönetmek için tıkla →</span>
+                </a>
+
+                <a class="story-card"
+                   asp-controller="Yonetim"
+                   asp-action="Evidences"
+                   asp-route-id="@Model.Id">
+                    <h3>Deliller</h3>
+                    <p>@Model.Evidences.Count delil</p>
+                    <span>Yönetmek için tıkla →</span>
+                </a>
+
+                <div class="story-card">
+                    <h3>Resmî Belgeler</h3>
+                    <p>@Model.OfficialDocuments.Count belge</p>
+                </div>
+
+                <div class="story-card">
+                    <h3>Diyaloglar</h3>
+                    <p>@Model.DialogueTrees.Count diyalog ağacı</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

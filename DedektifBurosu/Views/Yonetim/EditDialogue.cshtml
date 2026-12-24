@@ -1,0 +1,737 @@
+﻿@model DedektifBurosu.Models.Entities.DialogueTree
+
+@{
+    ViewData["Title"] = "Diyalog Düzenleme";
+    Layout = null;
+
+    var startingNode = Model.StartingNode;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Diyalog Düzenleme - @Model.Name</title>
+
+    <link rel="stylesheet" href="~/css/yonetim.css" />
+
+    <style>
+        .dialogue-editor-section {
+            margin-top: 25px;
+        }
+
+        .dialogue-branch {
+            margin-top: 15px;
+        }
+
+        .dialogue-question {
+            margin: 12px 0;
+            border: 1px solid #d2c3ad;
+            border-radius: 7px;
+            background: #eee7dc !important;
+            overflow: hidden;
+        }
+
+            .dialogue-question > summary {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 17px;
+                cursor: pointer;
+                list-style: none;
+                font-weight: bold;
+            }
+
+                .dialogue-question > summary::-webkit-details-marker {
+                    display: none;
+                }
+
+        .question-number {
+            background: #80664c;
+            color: white;
+            min-width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .question-title {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .question-arrow {
+            font-size: 22px;
+            transition: transform .2s;
+        }
+
+        .dialogue-question[open] > summary .question-arrow {
+            transform: rotate(180deg);
+        }
+
+        .question-content {
+            padding: 5px 18px 20px 45px;
+            border-top: 1px solid #d2c3ad;
+            background: #eee7dc !important;
+        }
+
+        .question-edit {
+            padding: 15px 0;
+        }
+
+            .question-edit label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: bold;
+            }
+
+            .question-edit input[type="text"],
+            .add-question-form input[type="text"] {
+                width: 100%;
+                padding: 12px;
+                box-sizing: border-box;
+                margin-bottom: 10px;
+            }
+
+        .answer-node {
+            margin: 12px 0;
+            padding: 20px;
+            background: #eee7dc !important;
+            border: 1px solid #d2c3ad;
+            border-left: 4px solid #80664c;
+            border-radius: 5px;
+        }
+
+            .answer-node textarea {
+                display: block;
+                width: 100%;
+                padding: 13px;
+                box-sizing: border-box;
+                resize: vertical;
+                margin: 10px 0;
+                background: #f5f0e8;
+                color: #211b18;
+            }
+
+        .nested-questions {
+            margin: 25px 0 0 20px;
+            padding: 18px;
+            background: #e5dacb !important;
+            border: 1px solid #c8b69e;
+            border-left: 3px solid #80664c;
+            border-radius: 6px;
+        }
+
+            .nested-questions h4 {
+                margin-bottom: 12px;
+            }
+
+        .save-button,
+        .add-question-button,
+        .delete-button {
+            padding: 10px 17px;
+            border: 0;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+        }
+
+        .save-button,
+        .add-question-button {
+            background: #80664c;
+            color: white;
+        }
+
+        .delete-button {
+            background: #963e38;
+            color: white;
+        }
+
+        .add-question-form {
+            margin: 15px 0 25px;
+            padding: 15px;
+            background: #eee7dc !important;
+            border: 1px dashed #b7a58d;
+            border-radius: 6px;
+        }
+
+        .question-limit,
+        .empty-branch {
+            color: #776b5c;
+            font-style: italic;
+            padding: 10px;
+        }
+
+        .save-area {
+            margin: 30px 0;
+            padding: 22px;
+            background: #eee7dc !important;
+            border: 1px solid #d2c3ad;
+            border-radius: 7px;
+        }
+
+            .save-area p {
+                margin-bottom: 12px;
+            }
+
+        .save-button {
+            padding: 14px 25px;
+            font-size: 16px;
+        }
+
+        @@media (max-width: 600px) {
+            .question-content {
+                padding-left: 15px;
+            }
+
+            .nested-questions {
+                margin-left: 5px;
+                padding-left: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-container">
+
+        <header class="admin-header">
+            <div>
+                <h1>@Model.Name</h1>
+                <p>@Model.Story?.Title - @Model.Character?.Name</p>
+            </div>
+
+            <a asp-controller="Yonetim"
+               asp-action="Dialogues"
+               asp-route-id="@Model.CharacterId">
+                ← Diyaloglara Dön
+            </a>
+        </header>
+
+        @if (Model.IsSpecial)
+        {
+            <section class="admin-section"
+                     style="margin:25px 0;border-left:5px solid #963e38;">
+
+                <h2>ÖZEL DİYALOG KİLİT KOŞULLARI</h2>
+
+                <p>
+                    Bu özel diyaloğun oyuncuya hangi şartlarda açılacağını belirle.
+                </p>
+
+                <a asp-controller="Yonetim"
+                   asp-action="EditDialogueConditions"
+                   asp-route-id="@Model.Id"
+                   style="display:inline-block;padding:12px 22px;background:#80664c;color:white;text-decoration:none;margin-top:10px;">
+
+                    Kilit Koşullarını Düzenle →
+                </a>
+            </section>
+        }
+
+        @if (TempData["DialogueError"] != null)
+        {
+            <p style="color:#a33;margin:15px 0;">
+                @TempData["DialogueError"]
+            </p>
+        }
+
+        @if (startingNode != null)
+        {
+            <form id="dialogueTreeForm"
+                  asp-controller="Yonetim"
+                  asp-action="SaveDialogueTree"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="dialogueId"
+                       value="@Model.Id" />
+
+                <input type="hidden"
+                       id="treeJson"
+                       name="treeJson" />
+
+                <section class="admin-section">
+                    <h2>DİYALOG ADI</h2>
+
+                    <input type="text"
+                           id="dialogueName"
+                           value="@Model.Name"
+                           maxlength="200"
+                           required
+                           style="display:block;width:100%;padding:12px;margin:10px 0;box-sizing:border-box;" />
+                </section>
+
+                <section class="admin-section dialogue-editor-section">
+                    <h2>AÇILIŞ KONUŞMASI</h2>
+
+                    <p>
+                        Oyuncu karakterle konuşmaya başladığında göreceği ilk metin.
+                    </p>
+
+                    @{
+                        ViewData["DialogueId"] = Model.Id;
+                    }
+
+                    @await Html.PartialAsync(
+                        "_DialogueNodeBranch",
+                        startingNode
+                    )
+                </section>
+
+                <div class="save-area">
+                    <h2>DEĞİŞİKLİKLERİ KAYDET</h2>
+
+                    <p>
+                        Diyalog adı, açılış konuşması, sorular ve bütün cevap dalları
+                        tek seferde kaydedilecektir.
+                    </p>
+
+                    <button type="submit" class="save-button">
+                        Tüm Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+        }
+        else
+        {
+            <section class="admin-section">
+                <h2>AÇILIŞ KONUŞMASI</h2>
+                <p>Açılış konuşması bulunamadı.</p>
+            </section>
+        }
+
+    </div>
+
+    <script>
+        // @@ts-nocheck
+        "use strict";
+
+        const dialogueForm = document.getElementById("dialogueTreeForm");
+
+        const openStateKey = "dialogue-open-state-@Model.Id";
+
+        let isSubmittingDialogue = false;
+
+        // Açık ve kapalı dalların durumunu sakla.
+        function saveOpenDialogueState() {
+            if (!(dialogueForm instanceof HTMLFormElement)) {
+                return;
+            }
+
+            const details = dialogueForm.querySelectorAll("details");
+
+            const states = Array.from(details).map(function (item) {
+                return item.open;
+            });
+
+            sessionStorage.setItem(openStateKey, JSON.stringify(states));
+        }
+
+        // Daha önce saklanan açık dalları geri yükle.
+        function restoreOpenDialogueState() {
+            if (!(dialogueForm instanceof HTMLFormElement)) {
+                return;
+            }
+
+            const savedState = sessionStorage.getItem(openStateKey);
+
+            if (!savedState) {
+                return;
+            }
+
+            try {
+                const states = JSON.parse(savedState);
+                const details = dialogueForm.querySelectorAll("details");
+
+                details.forEach(function (item, index) {
+                    if (typeof states[index] === "boolean") {
+                        item.open = states[index];
+                    }
+                });
+            } catch (error) {
+                sessionStorage.removeItem(openStateKey);
+            }
+        }
+
+        // Sayfa açıldığında eski dalları geri getir.
+        restoreOpenDialogueState();
+
+        function collectDialogueNode(nodeElement = document.body) {
+            const textInput = nodeElement.querySelector("[data-node-text]");
+
+            const node = {
+                id: Number(nodeElement.dataset.nodeId || 0),
+                text: textInput instanceof HTMLTextAreaElement
+                    ? textInput.value
+                    : "",
+                questions: new Array()
+            };
+
+            const questions = nodeElement.querySelectorAll(
+                ":scope > .nested-questions > .dialogue-questions > .dialogue-question"
+            );
+
+            questions.forEach(function (questionElement) {
+                if (!(questionElement instanceof HTMLElement)) {
+                    return;
+                }
+
+                const questionInput = questionElement.querySelector("[data-question-text]");
+                const answerNode = questionElement.querySelector(".dialogue-node");
+
+                if (!(questionInput instanceof HTMLInputElement) ||
+                    !(answerNode instanceof HTMLElement)) {
+                    return;
+                }
+
+                node.questions.push({
+                    id: Number(questionElement.dataset.questionId || 0),
+                    questionText: questionInput.value,
+                    answer: collectDialogueNode(answerNode)
+                });
+            });
+
+            return node;
+        }
+
+        function addDialogueQuestion(button = document.body) {
+            const node = button.closest(".dialogue-node");
+
+            const input = button.parentElement
+                ? button.parentElement.querySelector(".new-question-text")
+                : null;
+
+            if (!(node instanceof HTMLElement) ||
+                !(input instanceof HTMLInputElement)) {
+                return;
+            }
+
+            const questionText = input.value.trim();
+
+            if (!questionText) {
+                alert("Lütfen soru metnini yaz.");
+                return;
+            }
+
+            if (questionText.length > 500) {
+                alert("Soru metni en fazla 500 karakter olabilir.");
+                return;
+            }
+
+            const container = node.querySelector(
+                ":scope > .nested-questions > .dialogue-questions"
+            );
+
+            if (!(container instanceof HTMLElement)) {
+                return;
+            }
+
+            const count = container.querySelectorAll(
+                ":scope > .dialogue-question"
+            ).length;
+
+            if (count >= 4) {
+                alert("Bir konuşmada en fazla 4 soru olabilir.");
+                return;
+            }
+
+            const details = document.createElement("details");
+            details.className = "dialogue-question";
+            details.dataset.questionId = "0";
+            details.open = true;
+
+            const summary = document.createElement("summary");
+
+            const number = document.createElement("span");
+            number.className = "question-number";
+            number.textContent = String(count + 1);
+
+            const title = document.createElement("span");
+            title.className = "question-title";
+            title.textContent = questionText;
+
+            const arrow = document.createElement("span");
+            arrow.className = "question-arrow";
+            arrow.textContent = "⌄";
+
+            summary.append(number, title, arrow);
+
+            const content = document.createElement("div");
+            content.className = "question-content";
+
+            const edit = document.createElement("div");
+            edit.className = "question-edit";
+
+            const label = document.createElement("label");
+            label.textContent = "Soru metni";
+
+            const questionInput = document.createElement("input");
+            questionInput.type = "text";
+            questionInput.dataset.questionText = "";
+            questionInput.value = questionText;
+            questionInput.maxLength = 500;
+            questionInput.required = true;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Soruyu ve Alt Diyalogları Sil";
+
+            edit.append(label, questionInput, deleteButton);
+
+            const answer = document.createElement("div");
+            answer.className = "answer-node";
+
+            const answerTitle = document.createElement("h4");
+            answerTitle.textContent = "Karakterin Cevabı";
+
+            const answerNode = document.createElement("div");
+            answerNode.className = "dialogue-node";
+            answerNode.dataset.nodeId = "0";
+
+            const answerText = document.createElement("textarea");
+            answerText.dataset.nodeText = "";
+            answerText.rows = 5;
+            answerText.placeholder = "Karakterin bu soruya vereceği cevap...";
+
+            const nested = document.createElement("div");
+            nested.className = "nested-questions";
+
+            const nestedTitle = document.createElement("h4");
+            nestedTitle.textContent = "Bu Cevabın Alt Soruları";
+
+            const nestedQuestions = document.createElement("div");
+            nestedQuestions.className = "dialogue-questions";
+
+            const addForm = document.createElement("div");
+            addForm.className = "add-question-form";
+
+            const addInput = document.createElement("input");
+            addInput.type = "text";
+            addInput.className = "new-question-text";
+            addInput.maxLength = 500;
+            addInput.placeholder = "Oyuncunun soracağı yeni soru...";
+
+            const addButton = document.createElement("button");
+            addButton.type = "button";
+            addButton.className = "add-question-button";
+            addButton.textContent = "+ Alt Diyalog Sorusu Ekle (0/4)";
+
+            addForm.append(addInput, addButton);
+            nested.append(nestedTitle, nestedQuestions, addForm);
+
+            answerNode.append(answerText, nested);
+            answer.append(answerTitle, answerNode);
+
+            content.append(edit, answer);
+            details.append(summary, content);
+
+            container.appendChild(details);
+            input.value = "";
+
+            updateDialogueQuestionNumbers(node);
+        }
+
+        function deleteDialogueQuestion(button = document.body) {
+            const question = button.closest(".dialogue-question");
+
+            if (!(question instanceof HTMLElement)) {
+                return;
+            }
+
+            if (!confirm("Bu soruyu ve ona bağlı bütün alt diyalogları silmek istediğine emin misin?")) {
+                return;
+            }
+
+            const parentNode = question.closest(".dialogue-node");
+
+            question.remove();
+
+            if (parentNode instanceof HTMLElement) {
+                updateDialogueQuestionNumbers(parentNode);
+            }
+        }
+
+        function updateDialogueQuestionNumbers(node = document.body) {
+            const container = node.querySelector(
+                ":scope > .nested-questions > .dialogue-questions"
+            );
+
+            const nested = node.querySelector(":scope > .nested-questions");
+
+            if (!(container instanceof HTMLElement) ||
+                !(nested instanceof HTMLElement)) {
+                return;
+            }
+
+            const questions = container.querySelectorAll(
+                ":scope > .dialogue-question"
+            );
+
+            questions.forEach(function (question, index) {
+                const number = question.querySelector(
+                    ":scope > summary > .question-number"
+                );
+
+                if (number) {
+                    number.textContent = String(index + 1);
+                }
+            });
+
+            let addForm = nested.querySelector(":scope > .add-question-form");
+            let limit = nested.querySelector(":scope > .question-limit");
+
+            if (questions.length < 4) {
+                if (limit) {
+                    limit.remove();
+                }
+
+                if (!(addForm instanceof HTMLElement)) {
+                    addForm = document.createElement("div");
+                    addForm.className = "add-question-form";
+
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.className = "new-question-text";
+                    input.maxLength = 500;
+                    input.placeholder = "Oyuncunun soracağı yeni soru...";
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "add-question-button";
+
+                    addForm.append(input, button);
+                    nested.appendChild(addForm);
+                }
+
+                const addButton = addForm.querySelector("button");
+
+                if (addButton) {
+                    addButton.textContent =
+                        "+ Alt Diyalog Sorusu Ekle (" + questions.length + "/4)";
+                }
+            } else {
+                if (addForm) {
+                    addForm.remove();
+                }
+
+                if (!limit) {
+                    limit = document.createElement("p");
+                    limit.className = "question-limit";
+                    limit.textContent = "Bu diyalogda 4 soru sınırına ulaşıldı.";
+                    nested.appendChild(limit);
+                }
+            }
+        }
+
+        if (dialogueForm instanceof HTMLFormElement) {
+
+            dialogueForm.addEventListener("click", function (event) {
+                const target = event.target;
+
+                if (!(target instanceof Element)) {
+                    return;
+                }
+
+                const addButton = target.closest(".add-question-button");
+
+                if (addButton instanceof HTMLElement) {
+                    addDialogueQuestion(addButton);
+                    return;
+                }
+
+                const deleteButton = target.closest(".delete-button");
+
+                if (deleteButton instanceof HTMLElement) {
+                    deleteDialogueQuestion(deleteButton);
+                }
+            });
+
+            // Soru metni değişince başlıktaki metni de güncelle.
+            dialogueForm.addEventListener("input", function (event) {
+                const target = event.target;
+
+                if (!(target instanceof HTMLInputElement)) {
+                    return;
+                }
+
+                if (!target.matches("[data-question-text]")) {
+                    return;
+                }
+
+                const question = target.closest(".dialogue-question");
+                const title = question
+                    ? question.querySelector(".question-title")
+                    : null;
+
+                if (title) {
+                    title.textContent = target.value;
+                }
+            });
+
+            dialogueForm.addEventListener("submit", function (event) {
+                const rootNode = dialogueForm.querySelector(
+                    ".dialogue-editor-section > .dialogue-node"
+                );
+
+                const nameInput = document.getElementById("dialogueName");
+                const treeJsonInput = document.getElementById("treeJson");
+
+                if (!(rootNode instanceof HTMLElement)) {
+                    event.preventDefault();
+                    alert("Diyalog ağacı bulunamadı.");
+                    return;
+                }
+
+                if (!(nameInput instanceof HTMLInputElement)) {
+                    event.preventDefault();
+                    alert("Diyalog adı alanı bulunamadı.");
+                    return;
+                }
+
+                if (!(treeJsonInput instanceof HTMLInputElement)) {
+                    event.preventDefault();
+                    alert("Diyalog verisi alanı bulunamadı.");
+                    return;
+                }
+
+                const name = nameInput.value.trim();
+
+                if (!name) {
+                    event.preventDefault();
+                    alert("Diyalog adı boş bırakılamaz.");
+                    return;
+                }
+
+                const tree = {
+                    dialogueId: Number("@Model.Id"),
+                    name: name,
+                    startingNode: collectDialogueNode(rootNode)
+                };
+
+                treeJsonInput.value = JSON.stringify(tree);
+
+                // Kaydetmeden önce açık dalları sakla.
+                saveOpenDialogueState();
+
+                isSubmittingDialogue = true;
+            });
+        }
+
+        // Düzenleme sayfasından çıkılırsa açık dal kaydını temizle.
+        // Form gönderiminde temizleme yapılmaz; kayıt sonrası geri yüklenir.
+        window.addEventListener("pagehide", function () {
+            if (!isSubmittingDialogue) {
+                sessionStorage.removeItem(openStateKey);
+            }
+        });
+    </script>
+</body>
+</html>
