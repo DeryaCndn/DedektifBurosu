@@ -371,3 +371,22 @@ form {
     .condition-card button {
         color: #ffffff !important;
     }
+/* Geri dön butonları */
+.admin-header a {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #352a23;
+    border: 1px solid #80664c;
+    border-radius: 6px;
+    color: #e8dcc5;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+    .admin-header a:hover {
+        background: #49382c;
+        border-color: #c29a65;
+        color: #fff0d5;
+        transform: translateX(-3px);
+    }

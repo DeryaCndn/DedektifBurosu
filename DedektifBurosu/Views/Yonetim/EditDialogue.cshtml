@@ -192,6 +192,32 @@
                 padding-left: 10px;
             }
         }
+        /* Koyu tema düzeltmesi */
+        .dialogue-question,
+        .question-content,
+        .answer-node,
+        .add-question-form,
+        .save-area {
+            background: #29221d !important;
+            border-color: #80664c !important;
+            color: #e8dcc5 !important;
+        }
+
+        .nested-questions {
+            background: transparent !important;
+            border-color: #80664c !important;
+        }
+
+            .nested-questions h4,
+            .answer-node h4,
+            .save-area h2 {
+                color: #d6b98e !important;
+            }
+
+        .save-area p,
+        .question-limit {
+            color: #ad9b83 !important;
+        }
     </style>
 </head>
 
@@ -632,6 +658,25 @@
         }
 
         if (dialogueForm instanceof HTMLFormElement) {
+
+            // Enter'a basınca sayfa yenilenmesin, yeni soru eklensin.
+            dialogueForm.addEventListener("keydown", function (event) {
+                const target = event.target;
+
+                if (event.key !== "Enter" || !(target instanceof HTMLInputElement)) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                if (target.classList.contains("new-question-text") && target.parentElement) {
+                    const button = target.parentElement.querySelector(".add-question-button");
+
+                    if (button instanceof HTMLElement) {
+                        addDialogueQuestion(button);
+                    }
+                }
+            });
 
             dialogueForm.addEventListener("click", function (event) {
                 const target = event.target;

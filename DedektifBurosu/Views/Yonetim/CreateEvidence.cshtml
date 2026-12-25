@@ -73,6 +73,12 @@
                     </label>
                 </div>
 
+                @await Html.PartialAsync("_VisibilityConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["TargetType"] = "Evidence",
+                    ["TargetId"] = 0,
+                    ["StoryId"] = ViewBag.StoryId
+                })
                 <button type="submit" class="add-story-card">
                     DELİLİ KAYDET
                 </button>

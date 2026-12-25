@@ -1,4 +1,5 @@
-﻿
+﻿using System.ComponentModel.DataAnnotations;
+
 namespace DedektifBurosu.Models.Entities
 {
     public class OfficialDocument
@@ -11,7 +12,11 @@ namespace DedektifBurosu.Models.Entities
         // Belge bilgileri
         public string Title { get; set; } = string.Empty;
         public string DocumentType { get; set; } = string.Empty;
+
+        [DisplayFormat(ConvertEmptyStringToNull = false)]
         public string DocumentNumber { get; set; } = string.Empty;
+
+        [DisplayFormat(ConvertEmptyStringToNull = false)]
         public string IssuingAuthority { get; set; } = string.Empty;
 
         public DateTime? DocumentDate { get; set; }

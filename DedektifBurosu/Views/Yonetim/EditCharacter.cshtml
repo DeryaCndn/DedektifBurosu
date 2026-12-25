@@ -51,6 +51,14 @@
                 <label>Hikâyedeki Rolü</label>
                 <input asp-for="Role" />
 
+                <label>Soruşturmadaki Durumu</label>
+                <select asp-for="Type"
+                        style="width:100%;padding:12px;background:#302720;color:#e8dcc5;border:1px solid #70533f;">
+                    <option value="Other">Diğer</option>
+                    <option value="Suspect">Şüpheli</option>
+                    <option value="Witness">Şahit</option>
+                </select>
+
                 <label>Karakter Açıklaması</label>
                 <textarea asp-for="Description" rows="6"></textarea>
 
@@ -90,7 +98,17 @@
                         Başlangıçta oyuncuya göster
                     </label>
                 </div>
-
+                @await Html.PartialAsync("_VisibilityConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["TargetType"] = "Character",
+                    ["TargetId"] = Model.Id,
+                    ["StoryId"] = ViewBag.StoryId
+                })
+                @await Html.PartialAsync("_SuspectConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["CharacterId"] = Model.Id,
+                    ["StoryId"] = ViewBag.StoryId
+                })
                 <button type="submit" class="add-story-card">
                     DEĞİŞİKLİKLERİ KAYDET
                 </button>

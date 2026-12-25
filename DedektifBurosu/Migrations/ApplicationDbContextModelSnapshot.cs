@@ -103,6 +103,9 @@ namespace DedektifBurosu.Migrations
                     b.Property<int>("StoryId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("StoryId");
@@ -509,6 +512,37 @@ namespace DedektifBurosu.Migrations
                     b.ToTable("Stories");
                 });
 
+            modelBuilder.Entity("DedektifBurosu.Models.Entities.SuspectCondition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GroupOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequiredEvidenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequiredQuestionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.HasIndex("RequiredEvidenceId");
+
+                    b.HasIndex("RequiredQuestionId");
+
+                    b.ToTable("SuspectConditions");
+                });
+
             modelBuilder.Entity("DedektifBurosu.Models.Entities.UnlockedCharacter", b =>
                 {
                     b.Property<int>("Id")
@@ -641,6 +675,34 @@ namespace DedektifBurosu.Migrations
                     b.HasIndex("PlayerProgressId");
 
                     b.ToTable("UsedQuestions");
+                });
+
+            modelBuilder.Entity("DedektifBurosu.Models.Entities.VisibilityCondition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GroupOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequiredQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequiredQuestionId");
+
+                    b.ToTable("VisibilityConditions");
                 });
 
             modelBuilder.Entity("DedektifBurosu.Models.Entities.CaseEvidence", b =>
@@ -860,6 +922,31 @@ namespace DedektifBurosu.Migrations
                     b.Navigation("CulpritCharacter");
                 });
 
+            modelBuilder.Entity("DedektifBurosu.Models.Entities.SuspectCondition", b =>
+                {
+                    b.HasOne("DedektifBurosu.Models.Entities.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DedektifBurosu.Models.Entities.CaseEvidence", "RequiredEvidence")
+                        .WithMany()
+                        .HasForeignKey("RequiredEvidenceId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("DedektifBurosu.Models.Entities.DialogueQuestion", "RequiredQuestion")
+                        .WithMany()
+                        .HasForeignKey("RequiredQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Character");
+
+                    b.Navigation("RequiredEvidence");
+
+                    b.Navigation("RequiredQuestion");
+                });
+
             modelBuilder.Entity("DedektifBurosu.Models.Entities.UnlockedCharacter", b =>
                 {
                     b.HasOne("DedektifBurosu.Models.Entities.Character", "Character")
@@ -953,6 +1040,17 @@ namespace DedektifBurosu.Migrations
                     b.Navigation("DialogueQuestion");
 
                     b.Navigation("PlayerProgress");
+                });
+
+            modelBuilder.Entity("DedektifBurosu.Models.Entities.VisibilityCondition", b =>
+                {
+                    b.HasOne("DedektifBurosu.Models.Entities.DialogueQuestion", "RequiredQuestion")
+                        .WithMany()
+                        .HasForeignKey("RequiredQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RequiredQuestion");
                 });
 
             modelBuilder.Entity("DedektifBurosu.Models.Entities.Character", b =>

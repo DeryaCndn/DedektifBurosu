@@ -28,6 +28,16 @@
 
         <section class="admin-section">
 
+            <form asp-controller="Yonetim" asp-action="TogglePublish" asp-route-id="@Model.Id" method="post"
+                  style="margin-bottom:30px;">
+                <p>Durum: @(Model.IsPublished ? "Yayında" : "Taslak (oyuncular göremez)")</p>
+
+                <button type="submit"
+                        style="align-self:flex-start; margin-top:0; padding:12px 24px; background:#70533f; color:#fff0d5; border:1px solid #a17b54; border-radius:6px; cursor:pointer;">
+                    @(Model.IsPublished ? "Yayından Kaldır" : "Yayınla")
+                </button>
+            </form>
+
             <h2>HİKÂYE BİLGİLERİ</h2>
 
             <div class="story-grid">
@@ -61,10 +71,11 @@
                     <span>Yönetmek için tıkla →</span>
                 </a>
 
-                <div class="story-card">
+                <a class="story-card" asp-controller="Yonetim" asp-action="Documents" asp-route-id="@Model.Id">
                     <h3>Resmî Belgeler</h3>
                     <p>@Model.OfficialDocuments.Count belge</p>
-                </div>
+                    <span>Yönetmek için tıkla →</span>
+                </a>
 
                 <div class="story-card">
                     <h3>Diyaloglar</h3>

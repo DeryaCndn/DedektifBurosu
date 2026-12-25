@@ -107,6 +107,23 @@ namespace DedektifBurosu.Controllers
             return RedirectToAction(nameof(Details), new { id = story.Id });
         }
 
+        // HİKÂYEYİ YAYINLAMA / YAYINDAN KALDIRMA
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> TogglePublish(int id)
+        {
+            var story = await _context.Stories.FindAsync(id);
+
+            if (story == null)
+                return NotFound();
+
+            story.IsPublished = !story.IsPublished;
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         // KARAKTER LİSTESİ
 
         [HttpGet]
@@ -184,6 +201,10 @@ namespace DedektifBurosu.Controllers
 
             _context.Characters.Add(character);
             await _context.SaveChangesAsync();
+            await _context.SaveVisibilityAsync(
+    "Character", character.Id, character.StoryId, character.ShowAtStart, Request.Form);
+            await _context.SaveSuspectConditionsAsync(
+    character.Id, character.StoryId, character.Type, Request.Form);
 
             return RedirectToAction(nameof(Characters), new { id = story.Id });
         }
@@ -240,6 +261,7 @@ namespace DedektifBurosu.Controllers
             character.Role = updatedCharacter.Role;
             character.Description = updatedCharacter.Description;
             character.ShowAtStart = updatedCharacter.ShowAtStart;
+            character.Type = updatedCharacter.Type;
 
             string? oldImage = null;
 
@@ -274,6 +296,10 @@ namespace DedektifBurosu.Controllers
             }
 
             await _context.SaveChangesAsync();
+            await _context.SaveVisibilityAsync(
+    "Character", character.Id, character.StoryId, character.ShowAtStart, Request.Form);
+            await _context.SaveSuspectConditionsAsync(
+    character.Id, character.StoryId, character.Type, Request.Form);
 
             if (!string.IsNullOrEmpty(oldImage))
                 DeleteCharacterImage(oldImage);
@@ -320,6 +346,9 @@ namespace DedektifBurosu.Controllers
 
             var storyId = character.StoryId;
             var oldImage = character.Image;
+
+            _context.VisibilityConditions.RemoveRange(
+    _context.VisibilityConditions.Where(x => x.TargetType == "Character" && x.TargetId == id));
 
             _context.Characters.Remove(character);
             await _context.SaveChangesAsync();
@@ -409,6 +438,8 @@ namespace DedektifBurosu.Controllers
 
             _context.Evidences.Add(evidence);
             await _context.SaveChangesAsync();
+            await _context.SaveVisibilityAsync(
+    "Evidence", evidence.Id, evidence.StoryId, evidence.ShowAtStart, Request.Form);
 
             return RedirectToAction(nameof(Evidences), new { id = story.Id });
         }
@@ -497,6 +528,8 @@ namespace DedektifBurosu.Controllers
             }
 
             await _context.SaveChangesAsync();
+            await _context.SaveVisibilityAsync(
+    "Evidence", evidence.Id, evidence.StoryId, evidence.ShowAtStart, Request.Form);
 
             if (!string.IsNullOrEmpty(oldImage))
                 DeleteEvidenceImage(oldImage);
@@ -538,6 +571,9 @@ namespace DedektifBurosu.Controllers
 
             var storyId = evidence.StoryId;
             var oldImage = evidence.Image;
+
+            _context.VisibilityConditions.RemoveRange(
+    _context.VisibilityConditions.Where(x => x.TargetType == "Evidence" && x.TargetId == id));
 
             _context.Evidences.Remove(evidence);
             await _context.SaveChangesAsync();
@@ -607,6 +643,9 @@ namespace DedektifBurosu.Controllers
             _context.OfficialDocuments.Add(document);
             await _context.SaveChangesAsync();
 
+            await _context.SaveVisibilityAsync(
+    "Document", document.Id, document.StoryId, document.ShowAtStart, Request.Form);
+
             return RedirectToAction(
                 nameof(Documents),
                 new { id = story.Id });
@@ -665,6 +704,9 @@ namespace DedektifBurosu.Controllers
 
             await _context.SaveChangesAsync();
 
+            await _context.SaveVisibilityAsync(
+    "Document", document.Id, document.StoryId, document.ShowAtStart, Request.Form);
+
             return RedirectToAction(
                 nameof(Documents),
                 new { id = document.StoryId });
@@ -701,6 +743,8 @@ namespace DedektifBurosu.Controllers
             }
 
             var storyId = document.StoryId;
+            _context.VisibilityConditions.RemoveRange(
+    _context.VisibilityConditions.Where(x => x.TargetType == "Document" && x.TargetId == id));
 
             _context.OfficialDocuments.Remove(document);
             await _context.SaveChangesAsync();

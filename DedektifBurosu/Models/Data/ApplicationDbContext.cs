@@ -22,6 +22,9 @@ namespace DedektifBurosu.Models.Data
         public DbSet<DialogueAction> DialogueActions { get; set; }
         public DbSet<DialogueCondition> DialogueConditions { get; set; }
 
+        public DbSet<VisibilityCondition> VisibilityConditions { get; set; }
+
+        public DbSet<SuspectCondition> SuspectConditions { get; set; }
         public DbSet<PlayerProgress> PlayerProgresses { get; set; }
         public DbSet<PlayerDialogueProgress> PlayerDialogueProgresses { get; set; }
         public DbSet<UsedQuestion> UsedQuestions { get; set; }
@@ -187,6 +190,24 @@ namespace DedektifBurosu.Models.Data
                 .HasForeignKey(c => c.RequiredQuestionId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Soru silinirse ona bağlı koşul da silinsin
+            modelBuilder.Entity<VisibilityCondition>()
+                .HasOne(c => c.RequiredQuestion)
+                .WithMany()
+                .HasForeignKey(c => c.RequiredQuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SuspectCondition>()
+    .HasOne(c => c.RequiredQuestion)
+    .WithMany()
+    .HasForeignKey(c => c.RequiredQuestionId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SuspectCondition>()
+                .HasOne(c => c.RequiredEvidence)
+                .WithMany()
+                .HasForeignKey(c => c.RequiredEvidenceId)
+                .OnDelete(DeleteBehavior.Cascade);
             // Oyuncunun ulaştığı son
             modelBuilder.Entity<PlayerProgress>()
                 .HasOne(p => p.Ending)

@@ -1,0 +1,187 @@
+﻿@using DedektifBurosu.Models.Data
+@using DedektifBurosu.Models.Entities
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+
+@{
+    var targetType = (string)ViewData["TargetType"]!;
+    var targetId = Convert.ToInt32(ViewData["TargetId"] ?? 0);
+    var storyId = Convert.ToInt32(ViewData["StoryId"] ?? 0);
+
+    var questions = await Db.DialogueQuestions
+        .AsNoTracking()
+        .Include(q => q.DialogueNode)
+            .ThenInclude(n => n!.DialogueTree)
+                .ThenInclude(t => t!.Character)
+        .Where(q => q.DialogueNode!.DialogueTree!.StoryId == storyId)
+        .ToListAsync();
+
+    // Bir cevabın altındaki soruları bulabilmek için.
+    var parentByNode = questions
+        .GroupBy(q => q.NextNodeId)
+        .ToDictionary(g => g.Key, g => g.First());
+
+    string PathOf(DialogueQuestion question)
+    {
+        var parts = new List<string>();
+        var visited = new HashSet<int>();
+        DialogueQuestion? current = question;
+
+        while (current != null && visited.Add(current.Id))
+        {
+            parts.Insert(0, current.DisplayOrder + ". " + current.QuestionText);
+            parentByNode.TryGetValue(current.DialogueNodeId, out current);
+        }
+
+        return string.Join(" → ", parts);
+    }
+
+    var options = questions
+        .Where(q => targetType != "Character" ||
+                    q.DialogueNode!.DialogueTree!.CharacterId != targetId)
+        .Select(q => new
+        {
+            q.Id,
+            Tree = q.DialogueNode!.DialogueTree!.Character?.Name + " / " + q.DialogueNode.DialogueTree.Name,
+            Path = PathOf(q)
+        })
+        .OrderBy(x => x.Tree)
+        .ThenBy(x => x.Path)
+        .GroupBy(x => x.Tree)
+        .ToList();
+
+    // Kayıt hata verdiyse formdaki seçimleri, yoksa veritabanındakileri göster.
+    var rows = new List<(int QuestionId, int Group)>();
+
+    if (Context.Request.HasFormContentType)
+    {
+        var ids = Context.Request.Form["conditionQuestionIds"];
+        var groups = Context.Request.Form["conditionGroups"];
+
+        for (int i = 0; i < ids.Count && i < groups.Count; i++)
+        {
+            int.TryParse(ids[i], out var id);
+            int.TryParse(groups[i], out var group);
+            rows.Add((id, group));
+        }
+    }
+    else if (targetId > 0)
+    {
+        var saved = await Db.VisibilityConditions
+            .Where(x => x.TargetType == targetType && x.TargetId == targetId)
+            .OrderBy(x => x.GroupOrder)
+            .ThenBy(x => x.Id)
+            .ToListAsync();
+
+        rows = saved.Select(x => (x.RequiredQuestionId, x.GroupOrder)).ToList();
+    }
+}
+
+<input type="hidden" name="visibilityForm" value="1" />
+
+<fieldset id="visibilityBox" style="border:1px solid #80664c;border-radius:6px;padding:15px;margin-top:15px;">
+    <legend style="color:#d6b98e;padding:0 8px;">Özel görünürlük koşulları</legend>
+
+    <p style="color:#ad9b83;margin-bottom:10px;">
+        Aynı grup numarasındaki soruların hepsi seçilince açılır.
+        Farklı gruplardan birinin tamamlanması yeterlidir.
+    </p>
+
+    <p id="visibilityNote" style="color:#e0b070;margin-bottom:10px;" hidden>
+        Başlangıçta gösterildiği için koşul eklenemez.
+    </p>
+
+    @if (!options.Any())
+    {
+        <p style="color:#ad9b83;">Koşul eklemek için önce diyaloglara soru ekleyip kaydetmelisin.</p>
+    }
+
+    <div id="conditionRows">
+        @foreach (var row in rows)
+        {
+            await RowAsync(row.QuestionId, row.Group);
+        }
+    </div>
+
+    <template id="conditionTemplate">
+        @{
+            await RowAsync(0, 1);
+        }
+    </template>
+
+    <button type="button" id="addCondition"
+            style="margin-top:10px;padding:10px 16px;background:#70533f;color:#fff0d5;border:1px solid #a17b54;cursor:pointer;">
+        + Koşul Ekle
+    </button>
+</fieldset>
+
+<script>
+    (function () {
+        const showAtStart = document.getElementById("ShowAtStart");
+        const box = document.getElementById("visibilityBox");
+        const note = document.getElementById("visibilityNote");
+        const rows = document.getElementById("conditionRows");
+        const template = document.getElementById("conditionTemplate");
+        const addButton = document.getElementById("addCondition");
+
+        if (!(showAtStart instanceof HTMLInputElement) ||
+            !(box instanceof HTMLFieldSetElement) ||
+            !(note instanceof HTMLElement) ||
+            !(rows instanceof HTMLElement) ||
+            !(template instanceof HTMLTemplateElement) ||
+            !(addButton instanceof HTMLElement)) {
+            return;
+        }
+
+        // İşaretliyse bütün koşul alanı kilitlenir.
+        const refresh = function () {
+            box.disabled = showAtStart.checked;
+            box.style.opacity = showAtStart.checked ? "0.5" : "1";
+            note.hidden = !showAtStart.checked;
+        };
+
+        addButton.addEventListener("click", function () {
+            rows.appendChild(template.content.cloneNode(true));
+        });
+
+        rows.addEventListener("click", function (event) {
+            const target = event.target;
+
+            if (target instanceof Element && target.closest(".remove-condition")) {
+                const row = target.closest(".condition-row");
+                if (row) row.remove();
+            }
+        });
+
+        showAtStart.addEventListener("change", refresh);
+        refresh();
+    })();
+</script>
+@{
+    async Task RowAsync(int selectedId, int group)
+    {
+        <div class="condition-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+            <select name="conditionQuestionIds" required
+                    style="flex:1;min-width:220px;padding:10px;background:#211b18;color:#f0dfc2;border:1px solid #80664c;">
+                <option value="">Soru seç...</option>
+                @foreach (var tree in options)
+                {
+                    <optgroup label="@tree.Key">
+                        @foreach (var option in tree)
+                        {
+                            <option value="@option.Id" selected="@(option.Id == selectedId)">@option.Path</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+
+            <span>Grup</span>
+            <input type="number" name="conditionGroups" value="@group" min="1" required style="width:80px;" />
+
+            <button type="button" class="remove-condition"
+                    style="margin:0;padding:10px;background:#702f2a;color:#fff0d5;border:1px solid #a34c40;cursor:pointer;">
+                Sil
+            </button>
+        </div>
+    }
+}

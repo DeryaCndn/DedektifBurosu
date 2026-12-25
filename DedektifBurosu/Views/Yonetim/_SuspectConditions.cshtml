@@ -1,0 +1,190 @@
+﻿@using DedektifBurosu.Models.Data
+@using DedektifBurosu.Models.Entities
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+
+@{
+    var characterId = Convert.ToInt32(ViewData["CharacterId"] ?? 0);
+    var storyId = Convert.ToInt32(ViewData["StoryId"] ?? 0);
+
+    var questions = await Db.DialogueQuestions
+        .AsNoTracking()
+        .Include(q => q.DialogueNode)
+            .ThenInclude(n => n!.DialogueTree)
+                .ThenInclude(t => t!.Character)
+        .Where(q => q.DialogueNode!.DialogueTree!.StoryId == storyId)
+        .ToListAsync();
+
+    var evidences = await Db.Evidences
+        .AsNoTracking()
+        .Where(e => e.StoryId == storyId)
+        .OrderBy(e => e.Name)
+        .ToListAsync();
+
+    var parentByNode = questions
+        .GroupBy(q => q.NextNodeId)
+        .ToDictionary(g => g.Key, g => g.First());
+
+    string PathOf(DialogueQuestion question)
+    {
+        var parts = new List<string>();
+        var visited = new HashSet<int>();
+        DialogueQuestion? current = question;
+
+        while (current != null && visited.Add(current.Id))
+        {
+            parts.Insert(0, current.DisplayOrder + ". " + current.QuestionText);
+            parentByNode.TryGetValue(current.DialogueNodeId, out current);
+        }
+
+        return string.Join(" → ", parts);
+    }
+
+    var trees = questions
+        .Select(q => new
+        {
+            Value = "q:" + q.Id,
+            Tree = q.DialogueNode!.DialogueTree!.Character?.Name + " / " + q.DialogueNode.DialogueTree.Name,
+            Path = PathOf(q)
+        })
+        .OrderBy(x => x.Tree)
+        .ThenBy(x => x.Path)
+        .GroupBy(x => x.Tree)
+        .ToList();
+
+    var rows = new List<(string Value, int Group)>();
+
+    if (Context.Request.HasFormContentType)
+    {
+        var items = Context.Request.Form["suspectRequired"];
+        var groups = Context.Request.Form["suspectGroups"];
+
+        for (int i = 0; i < items.Count && i < groups.Count; i++)
+        {
+            int.TryParse(groups[i], out var group);
+            rows.Add((items[i] ?? "", group));
+        }
+    }
+    else if (characterId > 0)
+    {
+        var saved = await Db.SuspectConditions
+            .Where(x => x.CharacterId == characterId)
+            .OrderBy(x => x.GroupOrder)
+            .ThenBy(x => x.Id)
+            .ToListAsync();
+
+        rows = saved
+            .Select(x => (x.RequiredEvidenceId != null ? "e:" + x.RequiredEvidenceId : "q:" + x.RequiredQuestionId, x.GroupOrder))
+            .ToList();
+    }
+}
+
+<input type="hidden" name="suspectForm" value="1" />
+
+<fieldset id="suspectBox" style="border:1px solid #80664c;border-radius:6px;padding:15px;margin-top:15px;">
+    <legend style="color:#d6b98e;padding:0 8px;">Şüpheliye dönüşme koşulları</legend>
+
+    <p style="color:#ad9b83;margin-bottom:10px;">
+        Aynı gruptakilerin hepsi gerekir. Farklı gruplardan biri yeterlidir.
+    </p>
+
+    <p id="suspectNote" style="color:#e0b070;margin-bottom:10px;" hidden>
+        Yalnızca durumu "Şahit" olan karakterler için kullanılır.
+    </p>
+
+    <div id="suspectRows">
+        @foreach (var row in rows)
+        {
+            await RowAsync(row.Value, row.Group);
+        }
+    </div>
+
+    <template id="suspectTemplate">
+        @{
+            await RowAsync("", 1);
+        }
+    </template>
+
+    <button type="button" id="addSuspect"
+            style="margin-top:10px;padding:10px 16px;background:#70533f;color:#fff0d5;border:1px solid #a17b54;cursor:pointer;">
+        + Koşul Ekle
+    </button>
+</fieldset>
+
+<script>
+    (function () {
+        const type = document.getElementById("Type");
+        const box = document.getElementById("suspectBox");
+        const note = document.getElementById("suspectNote");
+        const rows = document.getElementById("suspectRows");
+        const template = document.getElementById("suspectTemplate");
+        const addButton = document.getElementById("addSuspect");
+
+        if (!(type instanceof HTMLSelectElement) ||
+            !(box instanceof HTMLFieldSetElement) ||
+            !(note instanceof HTMLElement) ||
+            !(rows instanceof HTMLElement) ||
+            !(template instanceof HTMLTemplateElement) ||
+            !(addButton instanceof HTMLElement)) {
+            return;
+        }
+
+        const refresh = function () {
+            const witness = type.value === "Witness";
+            box.disabled = !witness;
+            box.style.opacity = witness ? "1" : "0.5";
+            note.hidden = witness;
+        };
+
+        addButton.addEventListener("click", function () {
+            rows.appendChild(template.content.cloneNode(true));
+        });
+
+        rows.addEventListener("click", function (event) {
+            const target = event.target;
+
+            if (target instanceof Element && target.closest(".remove-suspect")) {
+                const row = target.closest(".suspect-row");
+                if (row) row.remove();
+            }
+        });
+
+        type.addEventListener("change", refresh);
+        refresh();
+    })();
+</script>
+
+@{
+    async Task RowAsync(string selected, int group)
+    {
+        <div class="suspect-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+            <select name="suspectRequired" required
+                    style="flex:1;min-width:220px;padding:10px;background:#211b18;color:#f0dfc2;border:1px solid #80664c;">
+                <option value="">Delil veya soru seç...</option>
+                <optgroup label="DELİLLER">
+                    @foreach (var evidence in evidences)
+                    {
+                        <option value="e:@evidence.Id" selected="@("e:" + evidence.Id == selected)">@evidence.Name</option>
+                    }
+                </optgroup>
+                @foreach (var tree in trees)
+                {
+                    <optgroup label="@tree.Key">
+                        @foreach (var option in tree)
+                        {
+                            <option value="@option.Value" selected="@(option.Value == selected)">@option.Path</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+
+            <span>Grup</span>
+            <input type="number" name="suspectGroups" value="@group" min="1" required style="width:80px;" />
+
+            <button type="button" class="remove-suspect"
+                    style="margin:0;padding:10px;background:#702f2a;color:#fff0d5;border:1px solid #a34c40;cursor:pointer;">
+                Sil
+            </button>
+        </div>
+    }
+}

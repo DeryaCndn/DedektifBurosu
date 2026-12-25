@@ -89,7 +89,12 @@
                         Başlangıçta oyuncuya göster
                     </label>
                 </div>
-
+                @await Html.PartialAsync("_VisibilityConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["TargetType"] = "Evidence",
+                    ["TargetId"] = Model.Id,
+                    ["StoryId"] = ViewBag.StoryId
+                })
                 <button type="submit" class="add-story-card">
                     DEĞİŞİKLİKLERİ KAYDET
                 </button>

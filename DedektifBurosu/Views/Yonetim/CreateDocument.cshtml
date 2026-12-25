@@ -28,11 +28,10 @@
 
             <form asp-controller="Yonetim"
                   asp-action="CreateDocument"
+                  asp-route-id="@ViewBag.StoryId"
                   method="post">
 
                 @Html.AntiForgeryToken()
-
-                <input type="hidden" asp-for="StoryId" />
 
                 <label asp-for="Title">Belge Başlığı</label>
                 <input asp-for="Title" required />
@@ -65,6 +64,13 @@
                     Oyuncuya başlangıçta göster
                 </label>
 
+                @await Html.PartialAsync("_VisibilityConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["TargetType"] = "Document",
+                    ["TargetId"] = 0,
+                    ["StoryId"] = ViewBag.StoryId
+                })
+
                 <button type="submit"
                         style="padding:13px; background:#70533f; color:#f0dfc2; border:1px solid #a17b55; cursor:pointer; font-family:Georgia,serif;">
                     Belgeyi Kaydet
@@ -74,7 +80,7 @@
 
             <a asp-controller="Yonetim"
                asp-action="Documents"
-               asp-route-id="@Model.StoryId"
+               asp-route-id="@ViewBag.StoryId"
                style="display:inline-block; margin-top:25px; color:#b5a38c; text-decoration:none;">
                 ← Belgeler listesine dön
             </a>

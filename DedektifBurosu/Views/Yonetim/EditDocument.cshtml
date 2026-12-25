@@ -63,6 +63,13 @@
                     Oyuncuya başlangıçta göster
                 </label>
 
+                @await Html.PartialAsync("_VisibilityConditions", new ViewDataDictionary(ViewData)
+                {
+                    ["TargetType"] = "Document",
+                    ["TargetId"] = Model.Id,
+                    ["StoryId"] = ViewBag.StoryId
+                })
+
                 <button type="submit"
                         style="padding:13px; background:#70533f; color:#f0dfc2; border:1px solid #a17b55; cursor:pointer; font-family:Georgia,serif;">
                     Değişiklikleri Kaydet
