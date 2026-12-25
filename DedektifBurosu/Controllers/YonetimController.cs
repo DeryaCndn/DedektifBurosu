@@ -103,8 +103,8 @@ namespace DedektifBurosu.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        
-        
+
+
         public async Task<IActionResult> Edit(
     int id,
     Story updatedStory,
@@ -117,7 +117,7 @@ namespace DedektifBurosu.Controllers
 
             if (story == null)
                 return NotFound();
-
+            ModelState.Remove(nameof(Story.CoverImage));
             if (!ModelState.IsValid)
             {
                 updatedStory.CoverImage = story.CoverImage;
@@ -127,6 +127,9 @@ namespace DedektifBurosu.Controllers
             // YENİ KAPAK GÖRSELİ SEÇİLDİYSE
             if (coverImageFile != null && coverImageFile.Length > 0)
             {
+
+                Console.WriteLine("GÖRSEL GELDİ: " + coverImageFile.FileName);
+                Console.WriteLine("GÖRSEL BOYUTU: " + coverImageFile.Length);
                 var extension = Path.GetExtension(coverImageFile.FileName)
                     .ToLowerInvariant();
 
