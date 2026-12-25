@@ -103,7 +103,7 @@ namespace DedektifBurosu.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [HttpPost]
+        
         
         public async Task<IActionResult> Edit(
     int id,
