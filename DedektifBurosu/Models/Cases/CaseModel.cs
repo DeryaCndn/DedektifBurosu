@@ -1,5 +1,4 @@
-﻿
-namespace DedektifBurosu.Models.Cases
+﻿namespace DedektifBurosu.Models.Cases
 {
     public class CaseModel
     {
@@ -14,5 +13,7 @@ namespace DedektifBurosu.Models.Cases
         public string Status { get; set; } = string.Empty;
 
         public string Priority { get; set; } = string.Empty;
+
+        public bool IsEmpty { get; set; } = false;
     }
 }

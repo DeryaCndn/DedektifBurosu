@@ -1,4 +1,5 @@
-﻿@model DedektifBurosu.Models.Entities.Story
+﻿
+@model DedektifBurosu.Models.Entities.Story
 
 @{
     ViewData["Title"] = "Yeni Dosya Oluştur";
@@ -27,7 +28,10 @@
 
         <section class="admin-section">
 
-            <form asp-controller="Yonetim" asp-action="Create" method="post">
+            <form asp-controller="Yonetim"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data">
 
                 @Html.AntiForgeryToken()
 
@@ -41,6 +45,15 @@
 
                 <label>Hikâyenin Konusu</label>
                 <textarea asp-for="Plot" rows="6"></textarea>
+
+                <h2>DOSYA KAPAK GÖRSELİ</h2>
+
+                <label>Bilgisayardan Görsel Seç</label>
+                <input type="file"
+                       name="coverImageFile"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+                <p>JPG, JPEG, PNG ve WEBP formatları desteklenir.</p>
 
                 <h2>MEKÂN BİLGİLERİ</h2>
 

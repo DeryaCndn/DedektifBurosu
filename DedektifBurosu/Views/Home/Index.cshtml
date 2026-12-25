@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <!-- RASTGELE VAKA DOSYALARI -->
+    <!-- VAKA DOSYALARI -->
     <div class="case-files">
 
         @for (int i = 0; i < Model.Cases.Count; i++)
@@ -38,22 +38,38 @@
                  data-description="@Model.Cases[i].Description"
                  data-image="@Model.Cases[i].Image"
                  data-status="@Model.Cases[i].Status"
-                 data-priority="@Model.Cases[i].Priority">
+                 data-priority="@Model.Cases[i].Priority"
+                 data-is-empty="@Model.Cases[i].IsEmpty.ToString().ToLowerInvariant()">
 
-                <h3>VAKA NO: @Model.Cases[i].Id.ToString("000")</h3>
+                @if (Model.Cases[i].IsEmpty)
+                {
+                    <div class="case-title">
+                        YENİ DOSYA BEKLENİYOR
+                    </div>
 
-                <div class="case-title">
-                    @Model.Cases[i].Title.ToUpper()
-                </div>
+                    <div class="case-reference">
+                        ARŞİV KAYDI / BEKLEMEDE
+                    </div>
+                }
+                else
+                {
+                    <h3>
+                        VAKA NO: @Model.Cases[i].Id.ToString("000")
+                    </h3>
 
-                <div class="case-info">
-                    <p>DOSYA DURUMU: @Model.Cases[i].Status</p>
-                    <p>ÖNCELİK: @Model.Cases[i].Priority</p>
-                </div>
+                    <div class="case-title">
+                        @Model.Cases[i].Title.ToUpper()
+                    </div>
 
-                <div class="case-reference">
-                    ARŞİV KAYDI / @Model.Cases[i].Id.ToString("000")-A
-                </div>
+                    <div class="case-info">
+                        <p>DOSYA DURUMU: @Model.Cases[i].Status</p>
+                        <p>ÖNCELİK: @Model.Cases[i].Priority</p>
+                    </div>
+
+                    <div class="case-reference">
+                        ARŞİV KAYDI / @Model.Cases[i].Id.ToString("000")-A
+                    </div>
+                }
 
             </div>
         }

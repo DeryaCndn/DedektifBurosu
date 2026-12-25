@@ -99,6 +99,11 @@ caseFiles.forEach(function (caseFile) {
 
     caseFile.addEventListener("click", function () {
 
+        // BOŞ DOSYA KUTULARINI AÇMA
+        if (caseFile.dataset.isEmpty === "true") {
+            return;
+        }
+
         selectedCase = caseFile;
 
         modalCaseNumber.textContent =
