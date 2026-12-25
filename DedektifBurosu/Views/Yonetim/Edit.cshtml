@@ -31,7 +31,8 @@
             <form asp-controller="Yonetim"
                   asp-action="Edit"
                   asp-route-id="@Model.Id"
-                  method="post">
+                  method="post"
+                  enctype="multipart/form-data">
 
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Id" />
@@ -46,6 +47,33 @@
 
                 <label>Hikâyenin Konusu</label>
                 <textarea asp-for="Plot" rows="6"></textarea>
+
+                <h2>DOSYA KAPAK GÖRSELİ</h2>
+
+                <div style="margin-bottom: 20px;">
+                    <img id="coverPreview"
+                         src="@Model.CoverImage"
+                         alt="Dosya kapak görseli"
+                         style="@(string.IsNullOrEmpty(Model.CoverImage) ? "display:none;" : "display:block;") max-width:300px; max-height:200px; object-fit:cover; margin-bottom:15px;" />
+
+                    <input type="file"
+                           id="coverImageFile"
+                           name="coverImageFile"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           style="display:none;" />
+
+                    <button type="button"
+                            class="add-story-card"
+                            onclick="document.getElementById('coverImageFile')?.click();"
+                        DOSYA KAPAK RESMİNİ DÜZENLE
+                    </button>
+
+                    <p id="selectedImageName">
+                        Yeni görsel seçilmedi. Mevcut kapak korunacak.
+                    </p>
+
+                    <p>JPG, JPEG, PNG ve WEBP formatları desteklenir.</p>
+                </div>
 
                 <h2>MEKÂN BİLGİLERİ</h2>
 
@@ -72,5 +100,28 @@
             </form>
         </section>
     </div>
+
+    <script>
+        const coverInput = document.getElementById("coverImageFile");
+        const coverPreview = document.getElementById("coverPreview");
+        const selectedImageName = document.getElementById("selectedImageName");
+
+        if (
+            coverInput instanceof HTMLInputElement &&
+            coverPreview instanceof HTMLImageElement &&
+            selectedImageName !== null
+        ) {
+            coverInput.addEventListener("change", function () {
+                const file = coverInput.files?.[0];
+
+                if (file) {
+                    coverPreview.src = URL.createObjectURL(file);
+                    coverPreview.style.display = "block";
+                    selectedImageName.textContent =
+                        "Seçilen görsel: " + file.name;
+                }
+            });
+        }
+    </script>
 </body>
 </html>

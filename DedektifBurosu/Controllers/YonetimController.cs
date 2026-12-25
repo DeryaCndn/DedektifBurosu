@@ -38,10 +38,33 @@ namespace DedektifBurosu.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Story story)
+        public async Task<IActionResult> Create(
+     Story story,
+     IFormFile? coverImageFile)
         {
             if (!ModelState.IsValid)
                 return View(story);
+
+            if (coverImageFile != null && coverImageFile.Length > 0)
+            {
+                var extension = Path.GetExtension(coverImageFile.FileName)
+                    .ToLowerInvariant();
+
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        "CoverImage",
+                        "Yalnızca JPG, JPEG, PNG ve WEBP dosyaları yüklenebilir.");
+
+                    return View(story);
+                }
+
+                story.CoverImage = await SaveStoryImage(
+                    coverImageFile,
+                    extension);
+            }
 
             story.CreatedAt = DateTime.Now;
             story.IsPublished = false;
@@ -80,19 +103,51 @@ namespace DedektifBurosu.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Story updatedStory)
+        [HttpPost]
+        
+        public async Task<IActionResult> Edit(
+    int id,
+    Story updatedStory,
+    IFormFile? coverImageFile)
         {
             if (id != updatedStory.Id)
                 return NotFound();
-
-            if (!ModelState.IsValid)
-                return View(updatedStory);
 
             var story = await _context.Stories.FindAsync(id);
 
             if (story == null)
                 return NotFound();
 
+            if (!ModelState.IsValid)
+            {
+                updatedStory.CoverImage = story.CoverImage;
+                return View(updatedStory);
+            }
+
+            // YENİ KAPAK GÖRSELİ SEÇİLDİYSE
+            if (coverImageFile != null && coverImageFile.Length > 0)
+            {
+                var extension = Path.GetExtension(coverImageFile.FileName)
+                    .ToLowerInvariant();
+
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        "CoverImage",
+                        "Yalnızca JPG, JPEG, PNG ve WEBP dosyaları yüklenebilir.");
+
+                    updatedStory.CoverImage = story.CoverImage;
+                    return View(updatedStory);
+                }
+
+                story.CoverImage = await SaveStoryImage(
+                    coverImageFile,
+                    extension);
+            }
+
+            // HİKÂYE BİLGİLERİNİ GÜNCELLE
             story.Title = updatedStory.Title;
             story.Description = updatedStory.Description;
             story.Plot = updatedStory.Plot;
@@ -799,6 +854,29 @@ namespace DedektifBurosu.Controllers
 
         // KARAKTER GÖRSELİ KAYDETME
 
+        // HİKÂYE KAPAK GÖRSELİ KAYDETME
+
+        private async Task<string> SaveStoryImage(
+            IFormFile imageFile,
+            string extension)
+        {
+            var uploadsFolder = Path.Combine(
+                _environment.WebRootPath,
+                "uploads",
+                "stories");
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await imageFile.CopyToAsync(stream);
+            }
+
+            return $"/uploads/stories/{fileName}";
+        }
         private async Task<string> SaveCharacterImage(
             IFormFile imageFile,
             string extension)

@@ -2,10 +2,12 @@
 const settingsButton = document.getElementById("settingsButton");
 const menuPanel = document.querySelector(".menu-panel");
 
-settingsButton.addEventListener("click", function () {
-    menuPanel.style.display =
-        menuPanel.style.display === "block" ? "none" : "block";
-});
+if (settingsButton && menuPanel) {
+    settingsButton.addEventListener("click", function () {
+        menuPanel.style.display =
+            menuPanel.style.display === "block" ? "none" : "block";
+    });
+}
 
 // VAKA PENCERELERİ
 const caseModal = document.getElementById("caseModal");
@@ -42,8 +44,24 @@ const notesSaveStatus = document.getElementById("notesSaveStatus");
 
 let selectedCase = null;
 
+// GÖRSELİ VARSA GÖSTER, YOKSA ALANI GİZLE
+function setCaseImage(imageElement, imagePath) {
+    if (!imageElement) return;
+
+    const imageContainer = imageElement.parentElement;
+
+    if (imagePath && imagePath.trim() !== "") {
+        imageElement.src = imagePath;
+        imageContainer.style.display = "";
+    } else {
+        imageElement.removeAttribute("src");
+        imageContainer.style.display = "none";
+    }
+}
+
 // TANIKLARI SEÇİLEN VAKAYA GÖRE GÖSTER
 function loadWitnesses(caseId) {
+    if (!witnessList) return;
 
     witnessList.innerHTML = "";
 
@@ -61,12 +79,17 @@ function loadWitnesses(caseId) {
     }
 
     caseWitnesses.forEach(function (witness) {
-
         const witnessCard = document.createElement("div");
         witnessCard.className = "witness-card";
 
         const image = document.createElement("img");
-        image.src = witness.image || "/images/LockedRoom.jpe";
+
+        if (witness.image) {
+            image.src = witness.image;
+        } else {
+            image.style.display = "none";
+        }
+
         image.alt = witness.name;
 
         const details = document.createElement("div");
@@ -96,13 +119,8 @@ function loadWitnesses(caseId) {
 const caseFiles = document.querySelectorAll(".case-file");
 
 caseFiles.forEach(function (caseFile) {
-
     caseFile.addEventListener("click", function () {
-
-        // BOŞ DOSYA KUTULARINI AÇMA
-        if (caseFile.dataset.isEmpty === "true") {
-            return;
-        }
+        if (caseFile.dataset.isEmpty === "true") return;
 
         selectedCase = caseFile;
 
@@ -115,17 +133,14 @@ caseFiles.forEach(function (caseFile) {
         modalCaseDescription.textContent =
             caseFile.dataset.description;
 
-        modalImage.src =
-            caseFile.dataset.image || "/images/LockedRoom.jpe";
+        setCaseImage(modalImage, caseFile.dataset.image);
 
         caseModal.style.display = "flex";
     });
-
 });
 
 // DOSYAYI AÇ
 openCaseButton.addEventListener("click", function () {
-
     if (selectedCase === null) return;
 
     investigationNumber.textContent =
@@ -137,8 +152,7 @@ openCaseButton.addEventListener("click", function () {
     investigationDescription.textContent =
         selectedCase.dataset.description;
 
-    investigationImage.src =
-        selectedCase.dataset.image || "/images/LockedRoom.jpe";
+    setCaseImage(investigationImage, selectedCase.dataset.image);
 
     investigationStatus.textContent =
         "DOSYA DURUMU: " + selectedCase.dataset.status;
@@ -146,51 +160,64 @@ openCaseButton.addEventListener("click", function () {
     investigationPriority.textContent =
         "ÖNCELİK: " + selectedCase.dataset.priority;
 
-    // SEÇİLEN VAKANIN TANIKLARINI YÜKLE
     loadWitnesses(selectedCase.dataset.id);
 
-    // SEÇİLEN VAKANIN NOTLARINI YÜKLE
-    detectiveNotes.value =
-        localStorage.getItem("detectiveNotes_" + selectedCase.dataset.id) || "";
+    if (detectiveNotes) {
+        detectiveNotes.value =
+            localStorage.getItem("detectiveNotes_" + selectedCase.dataset.id) || "";
+    }
 
-    notesSaveStatus.textContent = "Notlarınız otomatik kaydedilir.";
+    if (notesSaveStatus) {
+        notesSaveStatus.textContent = "Notlarınız otomatik kaydedilir.";
+    }
 
     caseModal.style.display = "none";
     investigationModal.style.display = "flex";
 });
 
 // NOTLARI OTOMATİK KAYDET
-detectiveNotes.addEventListener("input", function () {
+if (detectiveNotes) {
+    detectiveNotes.addEventListener("input", function () {
+        if (selectedCase === null) return;
 
-    if (selectedCase === null) return;
+        localStorage.setItem(
+            "detectiveNotes_" + selectedCase.dataset.id,
+            detectiveNotes.value
+        );
 
-    localStorage.setItem(
-        "detectiveNotes_" + selectedCase.dataset.id,
-        detectiveNotes.value
-    );
-
-    notesSaveStatus.textContent = "Notlar kaydedildi.";
-});
+        if (notesSaveStatus) {
+            notesSaveStatus.textContent = "Notlar kaydedildi.";
+        }
+    });
+}
 
 // VAKA ÖZETİNİ KAPAT
-closeCaseModal.addEventListener("click", function () {
-    caseModal.style.display = "none";
-});
+if (closeCaseModal) {
+    closeCaseModal.addEventListener("click", function () {
+        caseModal.style.display = "none";
+    });
+}
 
 // SORUŞTURMAYI KAPAT
-closeInvestigation.addEventListener("click", function () {
-    investigationModal.style.display = "none";
-});
+if (closeInvestigation) {
+    closeInvestigation.addEventListener("click", function () {
+        investigationModal.style.display = "none";
+    });
+}
 
 // PENCERE DIŞINA TIKLAYINCA KAPAT
-caseModal.addEventListener("click", function (event) {
-    if (event.target === caseModal) {
-        caseModal.style.display = "none";
-    }
-});
+if (caseModal) {
+    caseModal.addEventListener("click", function (event) {
+        if (event.target === caseModal) {
+            caseModal.style.display = "none";
+        }
+    });
+}
 
-investigationModal.addEventListener("click", function (event) {
-    if (event.target === investigationModal) {
-        investigationModal.style.display = "none";
-    }
-});
+if (investigationModal) {
+    investigationModal.addEventListener("click", function (event) {
+        if (event.target === investigationModal) {
+            investigationModal.style.display = "none";
+        }
+    });
+}
